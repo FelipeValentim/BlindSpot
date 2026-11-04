@@ -1,0 +1,73 @@
+# ============================================================ Unity (gerados pelo editor — recriados ao abrir o projeto)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# cópias de assets ao arrastar com erro / arquivos de crash
+/[Aa]ssets/AssetStoreTools*
+/[Aa]ssets/Plugins/Editor/JetBrains*
+sysinfo.txt
+crashlytics-build.properties
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# builds
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Addressables / Burst (gerados)
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+/[Aa]ssets/StreamingAssets/aa.meta
+/[Aa]ssets/StreamingAssets/aa/*
+*_BurstDebugInformation_DoNotShip/
+
+# ============================================================ IDEs (soluções/projetos são regerados pelo Unity)
+.vs/
+.vscode/
+.idea/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+ExportedObj/
+
+# ============================================================ Projeto BlindSpot
+# capturas de depuração (Locomotion/Pose Render, testes de luz) — regeráveis pelas ferramentas do editor
+/Captures/
+# cache do Python dos scripts do Blender
+__pycache__/
+*.pyc
+# arquivos de backup do Blender
+*.blend1
+*.blend2
+
+# ============================================================ Sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ============================================================ Segredos (nunca versionar chaves de API)
+*.key
+.freesound_key
+.env

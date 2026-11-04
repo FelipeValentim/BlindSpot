@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2720fd073ae29ce408bdf3a7a4ce9e33, type: 3}
+  m_Name: Placeable_Decoy
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.PlaceableData
+  displayName: Isca sonora
+  description: Atrai os zumbis por 10 s e depois explode.
+  prefab: {fileID: 3716973157604324209, guid: 57d49c5379605534c847c055d280c77e, type: 3}
+  icon: {fileID: 21300000, guid: 1bcb5ab88ce6d6d458d07d25cd859619, type: 3}
+  unlockWave: 7
+  maxActive: 2
+  cooldown: 20
+  footprint: {x: 0.2, y: 0.15, z: 0.12}
+  flat: 0
+  placeSound: 13

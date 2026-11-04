@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2720fd073ae29ce408bdf3a7a4ce9e33, type: 3}
+  m_Name: Placeable_Sandbags
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.PlaceableData
+  displayName: Sacos de areia
+  description: Muro baixo muito resistente.
+  prefab: {fileID: 7182832165679016020, guid: d9d6b867a1b381548926965300ee9a50, type: 3}
+  icon: {fileID: 21300000, guid: ddb94778a22078f4f8f3b24afb1556e6, type: 3}
+  unlockWave: 3
+  maxActive: 3
+  cooldown: 3
+  footprint: {x: 1.35, y: 0.45, z: 0.45}
+  flat: 0
+  placeSound: 13

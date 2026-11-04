@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f881600e462e94489284acf46572cf0, type: 3}
+  m_Name: Weapon_Rifle
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.WeaponData
+  displayName: Fuzil
+  modelPrefab: {fileID: 919132149155446097, guid: baa34ef8f3be28245897e035569b89a6, type: 3}
+  modelLocalEuler: {x: 0, y: 0, z: 0}
+  fireMode: 1
+  fireRate: 9
+  damage: 30
+  pelletsPerShot: 1
+  spreadAngle: 0.9
+  projectileSpeed: 130
+  projectileLifetime: 1.5
+  knockback: 1.8
+  infiniteAmmo: 0
+  magazineSize: 30
+  reloadTime: 1.9
+  reloadStyle: 0
+  unlockAtStreak: 35
+  recoil: 0.85
+  screenShake: 0
+  kickBack: 0.045
+  kickAngle: 5.5
+  recoilYaw: 1.8
+  muzzleFlashScale: 1.2
+  shellKind: 2
+  holdOffset: {x: 0.07, y: -0.12, z: 0.19}
+  stanceYaw: 52
+  twoHanded: 1
+  supportUnderBarrel: 1
+  shootSound: 15

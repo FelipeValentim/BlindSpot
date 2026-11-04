@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f881600e462e94489284acf46572cf0, type: 3}
+  m_Name: Weapon_Uzi
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.WeaponData
+  displayName: Uzi
+  modelPrefab: {fileID: 919132149155446097, guid: 1482ffb87f352884095d342c92826b47, type: 3}
+  modelLocalEuler: {x: 0, y: 0, z: 0}
+  fireMode: 1
+  fireRate: 13
+  damage: 16
+  pelletsPerShot: 1
+  spreadAngle: 2.2
+  projectileSpeed: 95
+  projectileLifetime: 1.1
+  knockback: 0.8
+  infiniteAmmo: 0
+  magazineSize: 40
+  reloadTime: 1.6
+  reloadStyle: 0
+  unlockAtStreak: 8
+  recoil: 0.45
+  screenShake: 0
+  kickBack: 0.025
+  kickAngle: 4.5
+  recoilYaw: 2.2
+  muzzleFlashScale: 0.9
+  shellKind: 1
+  holdOffset: {x: 0.15, y: -0.12, z: 0.25}
+  stanceYaw: 26
+  twoHanded: 1
+  supportUnderBarrel: 1
+  shootSound: 1
