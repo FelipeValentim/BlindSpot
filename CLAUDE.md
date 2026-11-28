@@ -131,6 +131,14 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
 - Armas: peças móveis exportadas como sub-objetos (`Mag`, `Slide`, `Pump`) + empties `Bolt`/`Port`; o
   `PlayerWeaponRig` coreografa a recarga por `WeaponSystem.ReloadProgress` (`ReloadStyle.Magazine`/`Shells`) e toca
   os sons segmentados (`MagOut`, `MagIn`, `BoltRack`, `ShellInsert`, `PumpAction`).
+- **Metralhadora "Martelo"** (5ª arma, tecla 5, combo 50; desenho próprio, super prompt low poly E0–E7): `bs_weapons.py lmg()`
+  com cotas em `bs_lmg_cotas.py` e verificação em `bs_lmg_checks.py` (`render_stage`, `render_close`, `audit` com linha de
+  base em `Captures/LMG/E5_intersecoes_base.json`, `render_moving`) → `Models/BS_LMG.fbx` (`export_lmg()`; 2.888 triângulos,
+  6 materiais, peças `Cover`/`Mag` + empties `Cover_Hinge`, `Muzzle`, `Grip_R/L`, `Bolt`, `Port`). `ReloadStyle.Belt`:
+  `PlayerWeaponRig.BeltChoreo` abre a tampa (65°, eixo calculado pela dobradiça e pelo `Muzzle`), puxa a caixa, busca outra
+  na CINTURA esquerda (caixa não cabe no colete), encaixa, bate a tampa e arma o ferrolho. Som `SoundId.ShootLMG` (CC0).
+  Alça de transporte deslocada 5 cm para a esquerda: no centro ela tapava a massa de mira na 1ª pessoa. Pega medida
+  (Weapon Hold Preview) nos dois personagens: mãos a 5–6 cm; `PoseRender.Skin` escolhe o personagem das prévias.
 - Material novo no Blender ⇒ adicionar a cor no `Palette` do builder (senão o FBX importa material errado).
 - **SFX gravados (Freesound, CC0)**: `Tools/Audio/freesound_sfx.py` (rodar no Blender: `build_sfx()` ou
   `build_sfx(only=("ShootRifle",))`) baixa, corta e normaliza em `Assets/_Blindspot/Audio/SFX/<SoundId>_<n>.wav` e
@@ -140,7 +148,7 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
   `SoundManager` pelo prefixo. Python do Blender: `"D:/GameDev/Blender Foundation/Blender 5.1/5.1/python/bin/python.exe" -I ...`.
   `SoundId` novo sempre no FIM do enum (serializado como inteiro). Acústica de ar livre: `OPEN_AIR` (0.2) escala
   toda a reverberação assada nos clips; os AudioSources ignoram reverb zones. Não há AudioMixer no projeto.
-- `WeaponSystem.unlockAllForTesting` (padrão `true`) libera as 4 armas desde o início; desligue para voltar ao killstreak.
+- `WeaponSystem.unlockAllForTesting` (padrão `true`) libera as 5 armas desde o início; desligue para voltar ao killstreak.
 - Depois de mudar scripts: compilar, conferir o Console (os avisos `NoSubscription` do pacote Unity AI são irrelevantes).
 
 ## Veículos (mapas de ondas: floresta e neve)
