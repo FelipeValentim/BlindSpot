@@ -125,6 +125,8 @@ namespace Blindspot.EditorTools
             { "BS_Vine", new Color(0.26f, 0.40f, 0.18f) }, { "BS_Vine2", new Color(0.34f, 0.47f, 0.22f) },
             { "BS_Plank", new Color(0.46f, 0.36f, 0.26f) }, { "BS_PoleWood", new Color(0.32f, 0.25f, 0.18f) },
             { "BS_Moss", new Color(0.30f, 0.38f, 0.20f) },
+            // Cenário v2 (bs_vegetation.py, 28/11/2026): pontas claras das agulhas, samambaia, flor (acento)
+            { "BS_PineTip", new Color(0.33f, 0.44f, 0.22f) }, { "BS_Fern", new Color(0.30f, 0.42f, 0.18f) }, { "BS_Flower", new Color(0.86f, 0.74f, 0.30f) },
             // Inverno (bs_environment.py generate_environment(snow=True))
             { "BS_Snow", new Color(0.86f, 0.89f, 0.93f) }, { "BS_Snow2", new Color(0.80f, 0.84f, 0.89f) },
             { "BS_SnowDirt", new Color(0.66f, 0.68f, 0.72f) }, { "BS_RoadIce", new Color(0.35f, 0.38f, 0.42f) },
@@ -2175,23 +2177,11 @@ namespace Blindspot.EditorTools
             try
             {
                 var rng = new System.Random(7);
-                float Rnd(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-                string[] pines = { "BS_Pine_A", "BS_Pine_B", "BS_Pine_C" };
-                for (int i = 0; i < 46; i++)                              // paredão de pinheiros em arco atrás da cena
-                {
-                    float a = Rnd(-1.25f, 1.25f), r = Rnd(16f, 34f);
-                    PlaceEnv(rng.NextDouble() < 0.18 ? "BS_DeadTree" : pines[rng.Next(3)], backdrop, new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r + 4f), Rnd(0f, 360f), Rnd(0.9f, 1.35f), Col.None, sink: 0.1f);
-                }
+                MenuVegetationV2(backdrop, rng);                          // árvores, pedras de gelo, montes e capim v2 com neve
                 PlaceEnv("BS_RuinBuilding", backdrop, new Vector3(-9f, 0f, 22f), 200f, 1f, Col.None, sink: 0.1f);
                 PlaceEnv("BS_CarWreck_A", backdrop, new Vector3(4.5f, 0f, 9f), -62f, 1f, Col.None, sink: 0.1f);
                 PlaceEnv("BS_PowerPole", backdrop, new Vector3(7f, 0f, 15f), 0f, 1f, Col.None, new Vector3(4f, 20f, -6f));
                 PlaceEnv("BS_FenceBroken", backdrop, new Vector3(-3.5f, 0f, 7f), 15f, 1f, Col.None);
-                foreach (var (p, s) in new[] { (new Vector3(-5f, 0f, 5f), 1.2f), (new Vector3(2f, 0f, 12f), 1.5f), (new Vector3(9f, 0f, 6f), 0.9f) })
-                    PlaceEnv("BS_IceRock", backdrop, p, Rnd(0f, 360f), s, Col.None, sink: 0.2f);
-                for (int i = 0; i < 40; i++)
-                    PlaceEnv(rng.NextDouble() < 0.5 ? "BS_SnowDrift_A" : "BS_SnowDrift_B", backdrop, new Vector3(Rnd(-14f, 14f), 0f, Rnd(2f, 26f)), Rnd(0f, 360f), Rnd(0.7f, 1.5f), Col.None, sink: 0.12f);
-                for (int i = 0; i < 90; i++)
-                    PlaceEnv(rng.NextDouble() < 0.5 ? "BS_Grass_A" : "BS_Grass_B", backdrop, new Vector3(Rnd(-12f, 12f), 0f, Rnd(1f, 20f)), Rnd(0f, 360f), Rnd(0.8f, 1.5f), Col.None, sink: 0.02f);
             }
             finally { envSuffix = ""; }
 
@@ -2823,54 +2813,8 @@ namespace Blindspot.EditorTools
                 carPositions.Add(pos);
             }
 
-            // ---- Vegetação ----
-            var trees = Group("Trees");
-            string[] pines = { "BS_Pine_A", "BS_Pine_B", "BS_Pine_C" };
-            for (float x = -62f; x <= 62f; x += 4.2f)
-                for (float z = -62f; z <= 62f; z += 4.2f)
-                {
-                    float px = x + Rnd(-1.6f, 1.6f), pz = z + Rnd(-1.6f, 1.6f);
-                    float edge = Mathf.Max(Mathf.Abs(px), Mathf.Abs(pz));
-                    if (RoadDistance(px, pz) < 7f || new Vector2(px, pz).magnitude < 17f || NearRuin(px, pz, 10f) || NearOverpass(px, pz)) continue;
-                    if ((float)rng.NextDouble() > (edge > 44f ? 0.92f : 0.5f)) continue;
-                    bool dead = rng.NextDouble() < (snow ? 0.22 : 0.08);   // inverno: mais árvores secas
-                    PlaceEnv(dead ? "BS_DeadTree" : pines[rng.Next(pines.Length)], trees, new Vector3(px, 0f, pz), Rnd(0f, 360f), Rnd(0.85f, 1.3f), Col.Trunk, sink: 0.2f);
-                }
-
-            var bushes = Group("Bushes");
-            for (int i = 0; i < 170; i++)
-            {
-                float x = Rnd(-60f, 60f), z = Rnd(-60f, 60f);
-                if (RoadDistance(x, z) < 4.5f || new Vector2(x, z).magnitude < 7f) continue;
-                PlaceEnv(rng.NextDouble() < 0.5 ? "BS_Bush_A" : "BS_Bush_B", bushes, new Vector3(x, 0f, z), Rnd(0f, 360f), Rnd(0.7f, 1.4f), Col.None, sink: 0.1f);
-            }
-
-            var grass = Group("Grass");
-            for (int i = 0; i < (snow ? 650 : 1900); i++)           // inverno: só tufos secos furando a neve
-            {
-                float x = Rnd(-60f, 60f), z = Rnd(-60f, 60f);
-                if (RoadDistance(x, z) < 3.8f) continue;
-                PlaceEnv(rng.NextDouble() < 0.5 ? "BS_Grass_A" : "BS_Grass_B", grass, new Vector3(x, 0f, z), Rnd(0f, 360f), Rnd(0.8f, 1.7f), Col.None, sink: 0.02f);
-            }
-            if (snow)
-            {
-                var drifts = Group("SnowDrifts");
-                for (int i = 0; i < 160; i++)
-                {
-                    float x = Rnd(-60f, 60f), z = Rnd(-60f, 60f);
-                    if (RoadDistance(x, z) < 4.5f || new Vector2(x, z).magnitude < 6f) continue;
-                    PlaceEnv(rng.NextDouble() < 0.5 ? "BS_SnowDrift_A" : "BS_SnowDrift_B", drifts, new Vector3(x, 0f, z), Rnd(0f, 360f), Rnd(0.7f, 1.6f), Col.None, sink: 0.12f);
-                }
-            }
-
-            var rocks = Group("Rocks");
-            for (int i = 0; i < 50; i++)
-            {
-                float x = Rnd(-58f, 58f), z = Rnd(-58f, 58f);
-                if (RoadDistance(x, z) < 5f || new Vector2(x, z).magnitude < 8f) continue;
-                string rock = snow && rng.NextDouble() < 0.35 ? "BS_IceRock" : rng.NextDouble() < 0.5 ? "BS_Rock_A" : "BS_Rock_B";
-                PlaceEnv(rock, rocks, new Vector3(x, 0f, z), Rnd(0f, 360f), Rnd(0.6f, 1.7f), Col.Box, sink: 0.25f);
-            }
+            // ---- Vegetação: cenário v2 (BlindspotSceneBuilder.Vegetation.cs; modelos de Tools/Blender/bs_vegetation.py) ----
+            ScatterVegetationV2(env.transform, rng, snow, (x, z, m) => RoadDistance(x, z) < m || NearRuin(x, z, 10f) || NearOverpass(x, z));
 
             // ---- Gameplay: barris explosivos perto dos carros/ruína + barricadas na clareira ----
             var hazards = Group("ExplosiveBarrels");

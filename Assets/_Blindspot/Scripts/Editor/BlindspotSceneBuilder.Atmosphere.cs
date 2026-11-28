@@ -30,13 +30,25 @@ namespace Blindspot.EditorTools
         {
             "BS_Pine", "BS_Pine2", "BS_Bush", "BS_GrassA", "BS_GrassB", "BS_Vine", "BS_Vine2", "BS_Moss",
             "BS_PineFrost", "BS_PineFrost2", "BS_BushFrost", "BS_GrassDry", "BS_GrassDry2", "BS_VineDead",
+            "BS_PineTip", "BS_Fern",
+        };
+
+        /// <summary>
+        /// Também no shader Foliage, mas SEM translucidez: o vento/passagem (BSWind.hlsl) move tudo que faz parte das
+        /// árvores e plantas do cenário v2 (tronco, madeira, neve por cima das copas, flor, frutinha). Quem não tem os pesos
+        /// na UV0 (pedra, terreno, barril, modelos antigos) recebe UV zero e fica parado.
+        /// </summary>
+        static readonly HashSet<string> WindOnlyMats = new HashSet<string>
+        {
+            "BS_Bark", "BS_DeadWood", "BS_Snow", "BS_Snow2", "BS_Flower", "BS_BarrelRed",
         };
 
         enum AtmosKind { Forest, Snow, Quarry, Menu }
 
-        /// <summary>Shader do material da paleta: folhagem no Foliage (se o shader gerado existir), o resto no URP Lit.</summary>
+        /// <summary>Shader do material da paleta: vegetação no Foliage (se o shader gerado existir), o resto no URP Lit.</summary>
         static string PaletteShader(string name) =>
-            FoliageMats.Contains(name) && Shader.Find(FoliageShader) != null ? FoliageShader : "Universal Render Pipeline/Lit";
+            (FoliageMats.Contains(name) || WindOnlyMats.Contains(name)) && Shader.Find(FoliageShader) != null
+                ? FoliageShader : "Universal Render Pipeline/Lit";
 
         static void SetupFoliageKeywords()
         {
@@ -59,6 +71,12 @@ namespace Blindspot.EditorTools
             atm.cloudCookie = sun.cookie;
             AtmosPreset(atm, kind);
             if (kind == AtmosKind.Forest) BuildAmbientFx(cam, atm.windDirection);
+            // vento e passagem da vegetação (cenário v2): mesma direção das nuvens; a neve venta mais (nevasca)
+            var fw = new GameObject("FoliageWind").AddComponent<FoliageWind>();
+            fw.direction = atm.windDirection;
+            fw.strength = kind == AtmosKind.Forest ? 0.55f : kind == AtmosKind.Quarry ? 0.4f : 0.9f;
+            fw.speed = kind == AtmosKind.Forest ? 0.9f : kind == AtmosKind.Quarry ? 0.8f : 1.2f;
+            fw.gustAmount = kind == AtmosKind.Forest ? 0.55f : 0.8f;
         }
 
         /// <summary>Valores por mapa (conferidos com a sonda AtmosphereProbe: antes/depois nas mesmas câmeras).</summary>

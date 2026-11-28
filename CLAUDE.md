@@ -6,6 +6,9 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
 
 ## Regras de trabalho
 
+- **Polígonos no low poly (preferência do usuário, 28/11/2026):** não economizar triângulos. Low poly já é muito mais
+  leve que realista/semirrealista; forma, silhueta e facetas vêm primeiro (orçamentos ~2× a tabela de partida do super
+  prompt). O custo se mede na engine (CPU por objeto e draw calls pesam mais que triângulos) e se resolve com LOD.
 - **Play Mode:** avise o usuário antes de entrar no Play e antes de recompilar. Ele também testa pelo editor;
   nunca recompile/reconstrua cena com o jogo rodando (hot reload gera NullReference).
 - **Cenas são geradas por código.** Não edite cenas/prefabs à mão como fonte da verdade: altere
@@ -104,6 +107,25 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
   Conferir: `AtmosphereProbe.CaptureScenes(tag)` / `Capture(tag, quadrosTempo)` (Editor) → `Captures/Atmos/<cena>_<vista>_<tag>.png`
   com câmeras fixas (costas, contraluz, afavor, alto). Custo medido na floresta 1080p (editor, com pós): quadro ~4,3 ms;
   atmosfera ~0,6 ms; translucidez, nuvem e partículas abaixo do ruído (±0,3 ms). Partículas só simulam no Play.
+- **Cenário v2 (28/11/2026, super prompt low poly E0–E8)** — `Tools/Blender/bs_vegetation.py` (cotas em `bs_veg_cotas.py`,
+  verificação em `bs_veg_checks.py`: lineups, closes, diorama antes/depois na luz do jogo, `audit_v2`, `lod_sheet`) gera
+  `Models/Vegetation/BS_*V2_*[_Snow].fbx`: pinheiros ×4, abetos ×3, mortas ×3, arbustos ×3, grama ×4, samambaias ×3, pedras ×4,
+  tronco/toco/galhos; só no gelo: montes de neve ×3 e pedras de gelo ×3 (`generate_vegetation()` e `generate_vegetation(True)`).
+  Substitui pinheiros/arbustos/grama/pedras de `bs_environment.py` na floresta, neve e menu (os FBX antigos ficam no projeto,
+  sem uso). Pivô no chão; LODs `_LOD0.._LOD2` por Decimate (árvores 3, arbusto/pedra/tronco 2) viram LODGroup no import; FBX de
+  um nível ganha LODGroup no builder (senão a grama nunca some de longe). Espalhamento: `BlindspotSceneBuilder.Vegetation.cs`
+  (`ScatterVegetationV2`: samambaia ao pé das árvores, madeira caída no bosque, pedras em grupos, flores nas clareiras; neve
+  com capim seco, montes e gelo) com `PlaceVeg` (cápsula no tronco, MeshCollider só do LOD0 em pedra/madeira, plantas sem
+  colisão nem sombra, alturas de LOD por tipo). Custo: floresta 707 mil triângulos no LOD0 (antes 227 mil), quadro igual
+  (4,1–4,4 ms).
+- **Vento e passagem** — `Shaders/BSWind.hlsl` no VÉRTICE de todas as passadas do `Foliage.shader` gerado (a sombra acompanha).
+  Os pesos vêm da **UV0** gravada pelo `bs_vegetation.py` (`apply_wind_uv`: árvore u=(z/H)², v=tremor; planta u=(z/H)^1,5,
+  v=2+u; rígido 0) — os materiais da paleta não usam textura e o mesmo material serve árvore e arbusto, então o perfil vem
+  da malha. Quem não tem UV (pedra, terreno, modelos antigos) fica parado. Fase da onda pela posição no MUNDO do vértice (o
+  cenário é estático e o static batching zera o pivô). Tronco/madeira/neve/flor também no shader Foliage, sem translucidez
+  (`WindOnlyMats`), para a copa e a neve não se separarem do tronco. Componente `FoliageWind` (objeto "FoliageWind" de cada
+  mapa): vento (mesma direção das nuvens, rajada por ruído) e `_BSInteractors[8]` = player, carro mais perto e zumbis mais
+  próximos do player (só no Play). Conferido no Play: grama muda sozinha com o tempo e abre em volta das pernas do player.
 - HUD v2: barra de itens central (ícones renderizados dos modelos em `UI/Icon_*.png` a cada build) + medidor em arco
   (`UI/UI_Ring.png`, vida = `fillAmount`) + pílula de status. Sem tremor de câmera no tiro (`CameraJuice.weaponShakeEnabled`).
 - Armas: peças móveis exportadas como sub-objetos (`Mag`, `Slide`, `Pump`) + empties `Bolt`/`Port`; o

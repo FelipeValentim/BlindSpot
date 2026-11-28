@@ -1,5 +1,5 @@
 // Foliage.shader — GERADO a partir do URP Lit por Tools/gen_foliage_shader.py. Nao editar a mao: regerar.
-// Igual ao Lit, com a translucidez da folhagem contra o sol (BSTranslucency.hlsl) no fragmento ForwardLit.
+// Igual ao Lit + vento/passagem (BSWind.hlsl, vertice de todas as passadas) + translucidez (BSTranslucency.hlsl).
 Shader "Blindspot/Foliage"
 {
     Properties
@@ -115,7 +115,7 @@ Shader "Blindspot/Foliage"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex LitPassVertex
+            #pragma vertex BS_LitPassVertex
             #pragma fragment BS_LitPassFragment
             #pragma shader_feature_local_fragment _BS_TRANSLUCENT
 
@@ -179,6 +179,8 @@ Shader "Blindspot/Foliage"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+            #include "BSWind.hlsl"
+            BS_WIND_WRAP(BS_LitPassVertex, LitPassVertex, positionOS)
             #include "BSTranslucency.hlsl"
             ENDHLSL
         }
@@ -203,7 +205,7 @@ Shader "Blindspot/Foliage"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex ShadowPassVertex
+            #pragma vertex BS_ShadowPassVertex
             #pragma fragment ShadowPassFragment
 
             // -------------------------------------
@@ -230,6 +232,8 @@ Shader "Blindspot/Foliage"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
+            #include "BSWind.hlsl"
+            BS_WIND_WRAP(BS_ShadowPassVertex, ShadowPassVertex, positionOS)
             ENDHLSL
         }
 
@@ -258,7 +262,7 @@ Shader "Blindspot/Foliage"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex LitGBufferPassVertex
+            #pragma vertex BS_LitGBufferPassVertex
             #pragma fragment LitGBufferPassFragment
 
             // -------------------------------------
@@ -318,6 +322,8 @@ Shader "Blindspot/Foliage"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitGBufferPass.hlsl"
+            #include "BSWind.hlsl"
+            BS_WIND_WRAP(BS_LitGBufferPassVertex, LitGBufferPassVertex, positionOS)
             ENDHLSL
         }
 
@@ -340,7 +346,7 @@ Shader "Blindspot/Foliage"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex DepthOnlyVertex
+            #pragma vertex BS_DepthOnlyVertex
             #pragma fragment DepthOnlyFragment
 
             // -------------------------------------
@@ -361,6 +367,8 @@ Shader "Blindspot/Foliage"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            #include "BSWind.hlsl"
+            BS_WIND_WRAP(BS_DepthOnlyVertex, DepthOnlyVertex, position)
             ENDHLSL
         }
 
@@ -383,7 +391,7 @@ Shader "Blindspot/Foliage"
 
             // -------------------------------------
             // Shader Stages
-            #pragma vertex DepthNormalsVertex
+            #pragma vertex BS_DepthNormalsVertex
             #pragma fragment DepthNormalsFragment
 
             // -------------------------------------
@@ -411,6 +419,8 @@ Shader "Blindspot/Foliage"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            #include "BSWind.hlsl"
+            BS_WIND_WRAP(BS_DepthNormalsVertex, DepthNormalsVertex, positionOS)
             ENDHLSL
         }
 
