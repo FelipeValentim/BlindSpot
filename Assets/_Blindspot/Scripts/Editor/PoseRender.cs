@@ -105,6 +105,7 @@ namespace Blindspot.EditorTools
                 float headYaw = Mathf.Atan2(hfFlat.x, hfFlat.z) * Mathf.Rad2Deg;
                 log = $"{clipName} {weapons.Current.displayName}{(crouching ? " agachado" : "")}{(aiming ? " mirando" : "")}: tronco p/ frente {lean:0}° · tombo lateral {roll:0}° · ombros inclinados {shoulderTilt:0}° · quadril {hipsH:0.00} m · cabeça {headH:0.00} m"
                     + $" | CABEÇA olha {headPitch:0}° (mira {aimPitch:0}°) · tombada {headRoll:0}° · yaw {headYaw:0}°"
+                    + " | COLUNA por segmento (° p/ frente): " + SpineSegments(player.transform, B)
                     + $" | dentro da arma: mãoD {HandPenetration.Measure(B(HumanBodyBones.RightHand), weapons.CurrentModel)}"
                     + $" · mãoE {HandPenetration.Measure(B(HumanBodyBones.LeftHand), weapons.CurrentModel)}";
 
@@ -159,6 +160,21 @@ namespace Blindspot.EditorTools
                 PlayerAnimator.DebugDeltaTime = -1f;
             }
             return log;
+        }
+
+        /// <summary>Inclinação para a frente de cada trecho da coluna (quadril→...→pescoço). Trechos muito diferentes entre si
+        /// = "quebra" no meio do tronco (barriga reta e peito curvado, por exemplo).</summary>
+        static string SpineSegments(Transform root, System.Func<HumanBodyBones, Transform> B)
+        {
+            var chain = new[] { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head };
+            var pts = chain.Select(B).Where(t => t != null).ToArray();
+            var parts = new System.Collections.Generic.List<string>();
+            for (int i = 0; i + 1 < pts.Length; i++)
+            {
+                Vector3 d = root.InverseTransformDirection(pts[i + 1].position - pts[i].position);
+                parts.Add($"{pts[i].name}→{pts[i + 1].name} {Mathf.Atan2(d.z, d.y) * Mathf.Rad2Deg:0}");
+            }
+            return string.Join(" · ", parts);
         }
 
         static void Call(object target, string method, params object[] args) =>

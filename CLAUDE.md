@@ -60,8 +60,11 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
   inclina 46° e, com arma longa, o giro do peito para a mira tombava o tronco e afundava a cabeça na arma.
   A cabeça é nivelada no fim do `PlayerWeaponRig` (`headLevel` 0,9: olhos na horizontal, olhando na altura da mira;
   `reloadLookDown` baixa o olhar na recarga) — sem isso, com arma longa ela tombava ~28° (jog/sprint/agachado).
+  A correção do tronco (`maxRunLean`) vai no osso Spine; `spineEven` reparte entre barriga e peito para a coluna
+  curvar por igual (sem isso, no jog: barriga −12° e peito +36° = tronco "quebrado"; agora +12°/+19°).
   Conferir poses com `PoseRender.Render(clip, velocidade, slot, agachado, [mirando,] t, png)` (3 vistas + tronco +
-  pitch/tombo/yaw da cabeça; ideal: tombo ≤ 3°, exceto mirando com arma longa ≈ −8° = rosto na coronha).
+  pitch/tombo/yaw da cabeça + inclinação de cada trecho da coluna; ideal: tombo ≤ 3°, exceto mirando com arma longa
+  ≈ −8° = rosto na coronha; trechos da coluna com diferença ≤ ~10°).
   Pulo/aterrissagem usam os clipes próprios `JumpAir`/`Land` (os da UAL abrem os joelhos ~0,6 m).
 - **Empunhadura**: `Blindspot > Debug > Weapon Hold Preview` (com a cena aberta) roda o `PlayerWeaponRig` real em cada arma
   e mede a distância mão→grip (ideal ~5 cm = palmOffset; >8 cm = braço não alcança). Armas longas usam postura de lado

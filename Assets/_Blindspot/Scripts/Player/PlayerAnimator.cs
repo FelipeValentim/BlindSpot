@@ -42,6 +42,10 @@ namespace Blindspot
         [SerializeField, Range(0f, 1f)] float uprightWeight = 0.6f;
         [Tooltip("Filtro do gingado LATERAL do tronco correndo (0 = cru, 1 = travado na média).")]
         [SerializeField, Range(0f, 1f)] float rollStabilize = 0.8f;
+        [Tooltip("Reparte a inclinação entre barriga (Spine→Chest) e peito (Chest→Neck) para a coluna curvar por igual "
+               + "(0 = como sai da correção, 1 = mesma curva da pose de repouso). Sem isso a correção ia toda no osso Spine: "
+               + "no jog a barriga ficava 12° para trás e o peito 36° para a frente (\"quebra\" no meio do tronco).")]
+        [SerializeField, Range(0f, 1f)] float spineEven = 0.85f;
         [Tooltip("Inclinação máxima do tronco agachado (graus) — o clipe de agachar da UAL chega a 46°.")]
         [SerializeField] float maxCrouchLean = 15f;
 
@@ -65,7 +69,8 @@ namespace Blindspot
         public static float DebugDeltaTime = -1f;
         static float DeltaTime => DebugDeltaTime > 0f ? DebugDeltaTime : Time.deltaTime;
 
-        Transform hips, spine, head;
+        Transform hips, spine, head, chest, neck;
+        float restSpineCurve;                 // (Chest→Neck) − (Spine→Chest) na pose de repouso, em graus
         float filteredPitch, filteredRoll, crouchBlend;
         bool hasFilteredPitch;
         Transform upperL, lowerL, footL, upperR, lowerR, footR;
@@ -80,6 +85,10 @@ namespace Blindspot
                 hips = animator.GetBoneTransform(HumanBodyBones.Hips);
                 spine = animator.GetBoneTransform(HumanBodyBones.Spine);
                 head = animator.GetBoneTransform(HumanBodyBones.Head);
+                chest = animator.GetBoneTransform(HumanBodyBones.Chest);
+                neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+                if (spine != null && chest != null && neck != null)
+                    restSpineCurve = SegmentPitch(chest, neck) - SegmentPitch(spine, chest);   // Awake: ainda na pose do prefab
                 upperL = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
                 lowerL = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
                 footL = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
@@ -173,6 +182,7 @@ namespace Blindspot
             want = Mathf.Lerp(pitchNow, want, moving);
             if (want > maxCrouchLean) want = Mathf.Lerp(want, maxCrouchLean, crouchBlend);
             spine.rotation = Quaternion.AngleAxis(want - pitchNow, transform.right) * spine.rotation;
+            EvenSpine(Mathf.Max(moving, crouchBlend));
 
             // gingado lateral (o tronco tomba de um lado para o outro a cada passada): puxa em direção à média
             upNow = transform.InverseTransformDirection((head.position - spine.position).normalized);
@@ -181,6 +191,28 @@ namespace Blindspot
             float wantRoll = Mathf.Lerp(rollNow, Mathf.Lerp(rollNow, filteredRoll, rollStabilize), moving);
             wantRoll = Mathf.Lerp(wantRoll, 0f, crouchBlend);                       // agachado: ombros nivelados
             spine.rotation = Quaternion.AngleAxis(rollNow - wantRoll, transform.forward) * spine.rotation;
+        }
+
+        /// <summary>Inclinação para a frente do trecho a→b no espaço do personagem (graus; + = para a frente).</summary>
+        float SegmentPitch(Transform a, Transform b)
+        {
+            Vector3 d = transform.InverseTransformDirection(b.position - a.position);
+            return Mathf.Atan2(d.z, d.y) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>
+        /// Coluna curvando por igual: o peito volta (−y no Chest) e a barriga avança o proporcional (+x no Spine) para a cabeça
+        /// ficar no mesmo lugar — a inclinação total do tronco não muda, só deixa de dobrar num ponto só.
+        /// </summary>
+        void EvenSpine(float weight)
+        {
+            if (chest == null || neck == null || weight <= 0f || spineEven <= 0f) return;
+            float p1 = SegmentPitch(spine, chest), p2 = SegmentPitch(chest, neck);
+            float l1 = Vector3.Distance(spine.position, chest.position), l2 = Vector3.Distance(chest.position, neck.position);
+            float y = (p2 - p1 - restSpineCurve) * spineEven * Mathf.Clamp01(weight);
+            float x = y * l2 / Mathf.Max(l1 + l2, 1e-3f);
+            spine.rotation = Quaternion.AngleAxis(x, transform.right) * spine.rotation;
+            chest.rotation = Quaternion.AngleAxis(-y, transform.right) * chest.rotation;
         }
 
         /// <summary>Traz o pé de volta para perto da linha do quadril girando a coxa em torno do eixo frente-trás.</summary>
