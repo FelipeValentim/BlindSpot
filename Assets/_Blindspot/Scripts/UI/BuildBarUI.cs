@@ -40,7 +40,7 @@ namespace Blindspot
             for (int i = 0; i < slotIcons.Length && i < system.Items.Count; i++)
             {
                 if (slotIcons[i] == null || !system.IsUnlocked(i)) continue;
-                bool full = system.ActiveCount(i) >= system.Items[i].maxActive;
+                bool full = system.ActiveCount(i) >= system.MaxActive(i);
                 float cd = system.CooldownLeft(i);
                 slotIcons[i].color = full || cd > 0f ? new Color(1f, 1f, 1f, 0.35f) : Color.white;
             }
@@ -63,12 +63,18 @@ namespace Blindspot
                 bool unlocked = system.IsUnlocked(i);
                 slotBackgrounds[i].color = i == system.Selected ? Active : unlocked ? Idle : Locked;
                 if (slotIcons[i] != null) { slotIcons[i].sprite = d.icon; slotIcons[i].enabled = d.icon != null; }
-                if (slotCounts[i] != null) slotCounts[i].text = unlocked ? $"{system.ActiveCount(i)}/{d.maxActive}" : "";
+                if (slotCounts[i] != null) slotCounts[i].text = unlocked && !system.IsZombiePage && !system.FreeMode ? $"{system.ActiveCount(i)}/{d.maxActive}" : "";
                 if (slotLocks[i] != null) slotLocks[i].text = unlocked ? "" : $"ONDA {d.unlockWave}";
             }
+            if (system.Selected >= system.Items.Count) return;
             PlaceableData sel = system.Items[system.Selected];
-            if (titleText != null) titleText.text = system.IsUnlocked(system.Selected) ? sel.displayName.ToUpperInvariant() : $"{sel.displayName.ToUpperInvariant()}  ·  LIBERA NA ONDA {sel.unlockWave}";
-            if (descriptionText != null) descriptionText.text = sel.description + "\n<size=12>CLIQUE colocar  ·  E girar  ·  1–0/RODA trocar  ·  B/BOTÃO DIR. sair</size>";
+            string page = system.IsZombiePage ? "ZUMBI  ·  " : "";
+            if (titleText != null) titleText.text = system.IsUnlocked(system.Selected) ? page + sel.displayName.ToUpperInvariant() : $"{sel.displayName.ToUpperInvariant()}  ·  LIBERA NA ONDA {sel.unlockWave}";
+            string keys = system.IsZombiePage
+                ? "CLIQUE colocar no ponto mirado  ·  1–5/RODA trocar  ·  TAB itens  ·  Z/BOTÃO DIR. sair"
+                : system.FreeMode ? "CLIQUE colocar  ·  E girar  ·  1–0/RODA trocar  ·  TAB zumbis  ·  B/BOTÃO DIR. sair"
+                : "CLIQUE colocar  ·  E girar  ·  1–0/RODA trocar  ·  B/BOTÃO DIR. sair";
+            if (descriptionText != null) descriptionText.text = sel.description + "\n<size=12>" + keys + "</size>";
         }
     }
 }

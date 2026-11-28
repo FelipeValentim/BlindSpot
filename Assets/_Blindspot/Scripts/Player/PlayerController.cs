@@ -90,6 +90,17 @@ namespace Blindspot
         public void AddRecoil(float degrees) => recoil += degrees;
         public void NotifyFired() => sprintBlockedUntil = Time.time + 0.35f;
 
+        /// <summary>Teleporte com nova direção (ao descer de um veículo): zera a inércia e alinha câmera/corpo.</summary>
+        public void Teleport(Vector3 position, float newYaw)
+        {
+            bool had = cc.enabled; cc.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, newYaw, 0f));
+            cc.enabled = had;
+            yaw = newYaw; pitch = 0f; recoil = 0f;
+            planarVelocity = Vector3.zero; verticalVelocity = 0f;
+            if (cameraTarget != null) cameraTarget.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
         public bool IsAiming { get; private set; }
         /// <summary>Visão em primeira pessoa (tecla V). TacticalCamera, PlayerWeaponRig e a cabeça reagem a isso.</summary>
         public bool IsFirstPerson { get; private set; }

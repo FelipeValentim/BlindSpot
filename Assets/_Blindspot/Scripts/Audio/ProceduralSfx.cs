@@ -19,6 +19,7 @@ namespace Blindspot
                 case SoundId.ShootSMG:       return Gun("sfx_smg", 0.12f, 38f, 0.50f, 180f);
                 case SoundId.ShootShotgun:   return Gun("sfx_shotgun", 0.50f, 10f, 0.16f, 85f);
                 case SoundId.ShootRifle:     return Gun("sfx_rifle", 0.3f, 18f, 0.4f, 120f);
+                case SoundId.ShootLMG:       return Gun("sfx_lmg", 0.34f, 15f, 0.45f, 95f);     // provisório se faltar o .wav
                 case SoundId.Reload:         return Reload();
                 case SoundId.MagOut:
                 case SoundId.ShellInsert:    return Click("sfx_mag_out", 0.06f);

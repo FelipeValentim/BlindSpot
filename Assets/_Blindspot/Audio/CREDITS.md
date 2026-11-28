@@ -52,6 +52,10 @@ Gerados por `Tools/Audio/freesound_sfx.py`. Os sons de UI (WaveStart, WeaponUnlo
 | ShellDropShotgun | 12 guage shotgun shell drop | MrGungus | https://freesound.org/people/MrGungus/sounds/773860/ |
 | ShellInsert | Shotgun Shell Load | Bratish | https://freesound.org/people/Bratish/sounds/500293/ |
 | ShellInsert | shell load.ogg | CeebFrack | https://freesound.org/people/CeebFrack/sounds/108793/ |
+| ShootLMG | Machine Gun 001 - single shot.ogg | pgi | https://freesound.org/people/pgi/sounds/212601/ |
+| ShootLMG | Machine Gun 002 - single shot.ogg | pgi | https://freesound.org/people/pgi/sounds/212607/ |
+| ShootLMG | dshk_01.wav | greatmganga | https://freesound.org/people/greatmganga/sounds/122103/ |
+| ShootLMG | m249_fire | db465 | https://freesound.org/people/db465/sounds/865994/ |
 | ShootPistol | 9mm pistol shot | michorvath | https://freesound.org/people/michorvath/sounds/427592/ |
 | ShootPistol | Gunshot_001.wav | Brokenphono | https://freesound.org/people/Brokenphono/sounds/344143/ |
 | ShootPistol | Gunshot_002.wav | Brokenphono | https://freesound.org/people/Brokenphono/sounds/344142/ |

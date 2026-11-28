@@ -60,12 +60,32 @@ namespace Blindspot
         Transform poolRoot;
         int alive;
 
+        public static WaveSpawner Instance { get; private set; }
         public int CurrentWave { get; private set; }
         public int Alive => alive;
 
-        void Awake() => poolRoot = new GameObject("[Zombies]").transform;
+        void Awake()
+        {
+            Instance = this;
+            poolRoot = new GameObject("[Zombies]").transform;
+        }
 
-        void Start() => StartCoroutine(RunWaves());
+        void OnDestroy() { if (Instance == this) Instance = null; }
+
+        void Start()
+        {
+            if (!GameSession.FreeMode) StartCoroutine(RunWaves());      // modo livre: só zumbis colocados à mão
+        }
+
+        /// <summary>Coloca um zumbi da variante (índice em `variants`) num ponto da NavMesh; ele já vem caçando o jogador.</summary>
+        public bool SpawnAt(int variant, Vector3 position, Quaternion facing)
+        {
+            if (variants == null || variant < 0 || variant >= variants.Length || variants[variant].prefab == null) return false;
+            if (alive >= maxAlive) return false;
+            if (!NavMesh.SamplePosition(position, out NavMeshHit hit, 1.5f, NavMesh.AllAreas)) return false;
+            Spawn(variants[variant].prefab, hit.position, facing, 0);
+            return true;
+        }
 
         IEnumerator RunWaves()
         {
@@ -143,7 +163,12 @@ namespace Blindspot
 
             Vector3 toPlayer = player != null ? Vector3.ProjectOnPlane(player.position - hit.position, Vector3.up) : Vector3.forward;
             Quaternion facing = toPlayer.sqrMagnitude > 0.001f ? Quaternion.LookRotation(toPlayer) : Quaternion.identity;
+            Spawn(prefab, hit.position, facing, waveIndex);
+            return true;
+        }
 
+        void Spawn(ZombieAI prefab, Vector3 position, Quaternion facing, int waveIndex)
+        {
             if (!pools.TryGetValue(prefab, out Stack<ZombieAI> stack)) pools[prefab] = stack = new Stack<ZombieAI>();
 
             ZombieAI zombie;
@@ -154,14 +179,13 @@ namespace Blindspot
             }
             else
             {
-                zombie = Instantiate(prefab, hit.position, facing, poolRoot);
+                zombie = Instantiate(prefab, position, facing, poolRoot);
                 zombie.SourcePrefab = prefab;
             }
 
-            zombie.PrepareSpawn(hit.position, facing);
+            zombie.PrepareSpawn(position, facing);
             zombie.Init(player, Mathf.Min(maxSpeedMultiplier, 1f + speedPerWave * waveIndex), 1f + healthPerWave * waveIndex, Despawn, OnKilled);
             alive++;
-            return true;
         }
 
         // A onda conta o zumbi como fora assim que morre (o corpo fica no chão ~90 s e só depois volta ao pool).

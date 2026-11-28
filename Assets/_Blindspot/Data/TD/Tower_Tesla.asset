@@ -1,0 +1,298 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b5fd9af465b1934cb857e28796eda31, type: 3}
+  m_Name: Tower_Tesla
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.TowerData
+  displayName: Tesla
+  description: Raio que salta entre 4 inimigos; energia fere blindados e pode atordoar.
+  kind: 4
+  cost: 550
+  prefab: {fileID: 1311354096906415613, guid: 452e7028907593941b96cd355600e7c2, type: 3}
+  icon: {fileID: 21300000, guid: 207fac98a3d505845a4d1b9cf01a832b, type: 3}
+  baseStats:
+    damage: 14
+    fireRate: 1.2
+    range: 10
+    targets: 4
+    splash: 0
+    damageType: 3
+    camoDetection: 0
+    armorPiercing: 0
+    burnDps: 0
+    burnTime: 0
+    slow: 1
+    slowTime: 0
+    stunChance: 0.1
+    stunTime: 0.3
+    bossMultiplier: 1
+    projectileSpeed: 0
+  paths:
+  - name: Corrente
+    tiers:
+    - name: Bobina extra
+      description: +2 saltos.
+      cost: 400
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 2
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Arco duplo
+      description: +3 saltos e +1 m.
+      cost: 900
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 1
+        targetsAdd: 3
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Tempestade
+      description: "+6 saltos e dano \xD71,5."
+      cost: 3500
+      mod:
+        damageMul: 1.5
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 6
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Rede el\xE9trica"
+      description: "+12 saltos e dano \xD72."
+      cost: 12000
+      mod:
+        damageMul: 2
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 12
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  - name: Voltagem
+    tiers:
+    - name: "Alta tens\xE3o"
+      description: "Dano \xD71,6."
+      cost: 450
+      mod:
+        damageMul: 1.6
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Sobrecarga
+      description: "Dano \xD71,7."
+      cost: 1000
+      mod:
+        damageMul: 1.7
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Raio concentrado
+      description: "Dano \xD72,5 e \xD72 contra chefes."
+      cost: 4000
+      mod:
+        damageMul: 2.5
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 2
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "F\xFAria de Zeus"
+      description: "Dano \xD73 e cad\xEAncia \xD71,5."
+      cost: 13000
+      mod:
+        damageMul: 3
+        damageAdd: 0
+        fireRateMul: 1.5
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  - name: Pulso
+    tiers:
+    - name: Choque
+      description: +15% de atordoar.
+      cost: 350
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0.15
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Detector EM
+      description: Enxerga camuflados e atordoa +0,4 s.
+      cost: 700
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0.4
+        bossMul: 1
+        camo: 1
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Pulso EMP
+      description: "+25% de atordoar e cad\xEAncia \xD71,5."
+      cost: 3000
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1.5
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0.25
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Campo tesla
+      description: "Cad\xEAncia \xD72,5 e atordoa +0,5 s."
+      cost: 10000
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 2.5
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0.5
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  inaccuracy: 0
+  fireSound: 27

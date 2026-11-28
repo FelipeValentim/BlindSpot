@@ -18,6 +18,17 @@ namespace Blindspot.EditorTools
     {
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
+        /// <summary>Personagem usado pelas prévias (PoseRender e Weapon Hold Preview): -1 = o da cena; 0 = padrão; 1 = Sargento Lobo...</summary>
+        public static int Skin = -1;
+
+        /// <summary>Aplica <see cref="Skin"/> na cópia do player (PlayerSkin funciona fora do Play).</summary>
+        public static void ApplySkin(GameObject player)
+        {
+            if (Skin < 0) return;
+            var skin = player.GetComponent<PlayerSkin>();
+            if (skin != null) skin.Apply(Skin);
+        }
+
         public static string Render(string clipName, float speed, int slot, bool crouching, float normalizedTime, string outPath) =>
             Render(clipName, speed, slot, crouching, false, normalizedTime, outPath);
 
@@ -39,6 +50,7 @@ namespace Blindspot.EditorTools
             {
                 var player = Object.Instantiate(source.gameObject, root.transform);
                 player.transform.localPosition = Vector3.zero; player.transform.localRotation = Quaternion.identity;
+                ApplySkin(player);
                 var controller = player.GetComponent<PlayerController>();
                 var weapons = player.GetComponent<WeaponSystem>();
                 var rig = player.GetComponent<PlayerWeaponRig>();

@@ -8,7 +8,8 @@ namespace Blindspot
     public enum ReloadStyle
     {
         Magazine,   // tira o pente, pega outro no colete, encaixa e puxa o ferrolho/slide
-        Shells      // cartucho a cartucho pela janela de carga + bombeia a telha (shotgun)
+        Shells,     // cartucho a cartucho pela janela de carga + bombeia a telha (shotgun)
+        Belt        // metralhadora de fita: abre a tampa (Cover), troca a caixa (Mag) da cintura, fecha a tampa e arma o ferrolho
     }
 
     /// <summary>Cápsula ejetada a cada disparo (VFXManager.EjectShell).</summary>

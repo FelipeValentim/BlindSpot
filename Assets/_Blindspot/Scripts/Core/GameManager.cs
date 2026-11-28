@@ -39,6 +39,7 @@ namespace Blindspot
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             Time.timeScale = 1f;
+            CursorFree = false;
             startTime = Time.time;
         }
 
@@ -69,9 +70,22 @@ namespace Blindspot
             GameEvents.RaiseStreakChanged(Streak, Multiplier);
         }
 
+        /// <summary>Painel com cursor livre aberto (ex.: upgrade de torre): o clique não trava o mouse e ESC é do painel.</summary>
+        public static bool CursorFree;
+
+        /// <summary>Fim de partida sem morte do jogador (modo Defesa: vitória ou vidas esgotadas) — congela o gameplay.</summary>
+        public void EndMatch()
+        {
+            if (State == GameState.GameOver) return;
+            State = GameState.GameOver;
+            CursorFree = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
         void Update()
         {
-            if (State != GameState.Playing) return;
+            if (State != GameState.Playing || CursorFree) return;
 
             // ESC libera o mouse; clique trava de novo.
             var kb = Keyboard.current;
@@ -156,12 +170,14 @@ namespace Blindspot
                 return;
             }
             Time.timeScale = 1f;
+            CursorFree = false;
             SceneManager.LoadScene(MenuScene);
         }
 
         public void Restart()
         {
             Time.timeScale = 1f;
+            CursorFree = false;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
     }

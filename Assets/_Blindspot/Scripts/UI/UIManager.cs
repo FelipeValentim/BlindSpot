@@ -112,7 +112,15 @@ namespace Blindspot
             GameEvents.HordeWave -= OnHordeWave;
         }
 
-        void Start() => RefreshSlots();
+        void Start()
+        {
+            RefreshSlots();
+            if (GameSession.FreeMode)
+            {
+                if (waveText != null) waveText.text = "MODO LIVRE";
+                Status("MODO LIVRE  ·  [B] CONSTRUIR  ·  [Z] COLOCAR ZUMBIS", 6f, new Color(0.13f, 0.32f, 0.42f, 0.88f), new Color(0.75f, 0.95f, 1f));
+            }
+        }
 
         void Update()
         {

@@ -24,7 +24,7 @@ namespace Blindspot.EditorTools
     /// player, Cinemachine (+Impulse), retrovisor, HUD, managers e NavMesh.
     /// Menu: Blindspot > Build MVP Scene (idempotente: recria tudo).
     /// </summary>
-    public static class BlindspotSceneBuilder
+    public static partial class BlindspotSceneBuilder
     {
         const string Root = "Assets/_Blindspot";
         const string ModelsDir = Root + "/Models";
@@ -49,7 +49,7 @@ namespace Blindspot.EditorTools
 
         const int LayerPlayer = 6, LayerEnemy = 7, LayerEnv = 8, LayerProjectile = 9, LayerBarricade = 10, LayerUI = 5;
 
-        static readonly string[] RiggedModels = { "BS_Player", "BS_Zombie", "BS_ZombieRunner", "BS_ZombieTank", "BS_ZombieBloater", "BS_ZombieSpitter" };
+        static readonly string[] RiggedModels = { "BS_Player", "BS_PlayerCommando", "BS_Zombie", "BS_ZombieRunner", "BS_ZombieTank", "BS_ZombieBloater", "BS_ZombieSpitter" };
         static readonly string[] NonLoopClips = { "Attack", "Hit", "Land" };
 
         static readonly Dictionary<string, Color> Palette = new Dictionary<string, Color>
@@ -63,6 +63,11 @@ namespace Blindspot.EditorTools
             { "BS_SkinShade", new Color(0.70f, 0.50f, 0.38f) }, { "BS_JacketDark", new Color(0.23f, 0.24f, 0.17f) },
             { "BS_VestDark", new Color(0.15f, 0.16f, 0.16f) }, { "BS_Strap", new Color(0.13f, 0.12f, 0.11f) },
             { "BS_Leather", new Color(0.38f, 0.25f, 0.15f) }, { "BS_Tape", new Color(0.62f, 0.60f, 0.55f) },
+            // Sargento Lobo (personagem jogável alternativo, Tools/Blender/bs_commando.py — mesmos valores sRGB)
+            { "BS_SkinTan", new Color(0.80f, 0.55f, 0.40f) }, { "BS_HairDark", new Color(0.10f, 0.07f, 0.05f) },
+            { "BS_HairGray", new Color(0.33f, 0.32f, 0.31f) }, { "BS_Stubble", new Color(0.50f, 0.35f, 0.26f) },
+            { "BS_Scar", new Color(0.88f, 0.88f, 0.85f) }, { "BS_TankKhaki", new Color(0.45f, 0.41f, 0.29f) },
+            { "BS_Camo1", new Color(0.33f, 0.36f, 0.22f) }, { "BS_Camo2", new Color(0.22f, 0.24f, 0.15f) },
             { "BS_ZRag", new Color(0.36f, 0.33f, 0.28f) },
             { "BS_Lips", new Color(0.55f, 0.32f, 0.28f) }, { "BS_ZSkinDark", new Color(0.28f, 0.32f, 0.26f) },
             { "BS_ZMouth", new Color(0.18f, 0.03f, 0.03f) }, { "BS_ZHair", new Color(0.12f, 0.11f, 0.10f) },
@@ -76,6 +81,28 @@ namespace Blindspot.EditorTools
             { "BS_Olive", new Color(0.33f, 0.37f, 0.24f) }, { "BS_MedWhite", new Color(0.86f, 0.86f, 0.82f) },
             { "BS_MedRed", new Color(0.78f, 0.12f, 0.10f) },
             { "BS_LedRed", new Color(1.00f, 0.15f, 0.10f) }, { "BS_LedGreen", new Color(0.20f, 1.00f, 0.35f) },
+            // torres do modo Defesa (Tools/Blender/bs_towers.py)
+            { "BS_Copper", new Color(0.72f, 0.42f, 0.22f) }, { "BS_TeslaGlow", new Color(0.35f, 0.85f, 1.00f) }, { "BS_FlameGlow", new Color(1.00f, 0.45f, 0.10f) },
+            { "BS_TowerPlate", new Color(0.42f, 0.44f, 0.40f) }, { "BS_FuelTank", new Color(0.76f, 0.58f, 0.12f) },
+            // veículos (Tools/Blender/bs_vehicles.py)
+            { "BS_CarYellow", new Color(0.98f, 0.70f, 0.05f) }, { "BS_CarStripe", new Color(0.05f, 0.05f, 0.055f) }, { "BS_CarTrim", new Color(0.07f, 0.07f, 0.075f) },
+            { "BS_CarGlass", new Color(0.10f, 0.12f, 0.14f) }, { "BS_CarLight", new Color(1.00f, 0.95f, 0.85f) }, { "BS_CarTail", new Color(0.85f, 0.06f, 0.05f) },
+            { "BS_CarCaliper", new Color(0.80f, 0.08f, 0.06f) }, { "BS_CarRim", new Color(0.08f, 0.08f, 0.09f) }, { "BS_CarInterior", new Color(0.10f, 0.09f, 0.09f) },
+            { "BS_CarSpoke", new Color(0.34f, 0.34f, 0.37f) },
+            // interior dos carros (primeira pessoa) — mesmas cores do PALETTE do bs_vehicles.py
+            { "BS_CarLining", new Color(0.20f, 0.19f, 0.18f) }, { "BS_CarDash", new Color(0.19f, 0.18f, 0.17f) },
+            { "BS_CarSeat", new Color(0.15f, 0.14f, 0.14f) }, { "BS_CarSeatInsert", new Color(0.30f, 0.28f, 0.26f) },
+            { "BS_CarCarpet", new Color(0.08f, 0.08f, 0.085f) }, { "BS_CarGaugeFace", new Color(0.04f, 0.04f, 0.05f) },
+            { "BS_CarNeedle", new Color(1.0f, 0.30f, 0.05f) }, { "BS_CarScreen", new Color(1.0f, 0.55f, 0.12f) },
+            { "BS_CarMirror", new Color(0.55f, 0.62f, 0.70f) }, { "BS_CarGrip", new Color(0.05f, 0.05f, 0.05f) },
+            { "BS_CarDome", new Color(0.90f, 0.88f, 0.80f) }, { "BS_CarOrange", new Color(0.96f, 0.40f, 0.05f) }, { "BS_CarLens", new Color(0.92f, 0.94f, 0.96f) },
+            // Vale da Mina (Tools/Blender/bs_quarry.py)
+            { "BS_QRock", new Color(0.62f, 0.44f, 0.31f) }, { "BS_QRock2", new Color(0.53f, 0.36f, 0.26f) }, { "BS_QRock3", new Color(0.70f, 0.55f, 0.40f) },
+            { "BS_QGravel", new Color(0.40f, 0.38f, 0.35f) }, { "BS_QDust", new Color(0.52f, 0.47f, 0.40f) }, { "BS_QTrail", new Color(0.35f, 0.27f, 0.20f) },
+            { "BS_QGrass", new Color(0.40f, 0.42f, 0.24f) }, { "BS_Rail", new Color(0.30f, 0.22f, 0.18f) }, { "BS_Sleeper", new Color(0.33f, 0.24f, 0.17f) },
+            { "BS_Tin", new Color(0.46f, 0.50f, 0.52f) }, { "BS_TinRust", new Color(0.50f, 0.30f, 0.18f) }, { "BS_LampGlow", new Color(1.00f, 0.70f, 0.35f) },
+            { "BS_Shadow", new Color(0.03f, 0.03f, 0.03f) }, { "BS_Log", new Color(0.42f, 0.30f, 0.19f) }, { "BS_LogEnd", new Color(0.66f, 0.52f, 0.34f) },
+            { "BS_Excavator", new Color(0.86f, 0.62f, 0.12f) },
             { "BS_Blood", new Color(0.45f, 0.05f, 0.05f) }, { "BS_Flesh", new Color(0.62f, 0.22f, 0.22f) },
             { "BS_Bone", new Color(0.86f, 0.83f, 0.72f) },
             { "BS_GunMetal", new Color(0.18f, 0.18f, 0.20f) }, { "BS_GunDark", new Color(0.09f, 0.09f, 0.10f) },
@@ -187,9 +214,11 @@ namespace Blindspot.EditorTools
                 else if (p.stringValue != name) Debug.LogWarning($"[Blindspot] Layer {index} já usada por '{p.stringValue}', esperado '{name}'.");
             }
             Set(LayerPlayer, "Player"); Set(LayerEnemy, "Enemy"); Set(LayerEnv, "Environment");
-            Set(LayerProjectile, "Projectile"); Set(LayerBarricade, "Barricade");
+            Set(LayerProjectile, "Projectile"); Set(LayerBarricade, "Barricade"); Set(LayerVehicle, "Vehicle");
             tagManager.ApplyModifiedPropertiesWithoutUndo();
             Physics.IgnoreLayerCollision(LayerPlayer, LayerEnemy, true);
+            // carro não esbarra fisicamente em zumbis (atropelamento é detectado pelo VehicleController); rodas não sobem em corpos
+            Physics.IgnoreLayerCollision(LayerVehicle, LayerEnemy, true);
         }
 
         /// <summary>
@@ -231,8 +260,8 @@ namespace Blindspot.EditorTools
 
         static void CreateMaterials()
         {
-            var emissive = new Dictionary<string, float> { { "BS_ZEye", 4f }, { "BS_Acid", 2.5f }, { "BS_ZBile", 0.8f }, { "BS_LedRed", 5f }, { "BS_LedGreen", 5f } };
-            foreach (var kv in Palette) GetOrCreateMaterial(kv.Key, kv.Value, emissive.TryGetValue(kv.Key, out float e) ? e : 0f);
+            var emissive = new Dictionary<string, float> { { "BS_ZEye", 4f }, { "BS_Acid", 2.5f }, { "BS_ZBile", 0.8f }, { "BS_LedRed", 5f }, { "BS_LedGreen", 5f }, { "BS_TeslaGlow", 4f }, { "BS_FlameGlow", 4f }, { "BS_LampGlow", 4f }, { "BS_CarLight", 3f }, { "BS_CarTail", 2f }, { "BS_CarNeedle", 2.5f }, { "BS_CarScreen", 1.6f } };
+            foreach (var kv in Palette) GetOrCreateMaterial(kv.Key, kv.Value, emissive.TryGetValue(kv.Key, out float e) ? e : 0f, PaletteShader(kv.Key));   // folhagem: Blindspot/Foliage (translúcida)
             GhostMaterial("BS_GhostValid", new Color(0.35f, 1f, 0.45f, 0.38f));
             GhostMaterial("BS_GhostInvalid", new Color(1f, 0.25f, 0.2f, 0.38f));
             GetOrCreateMaterial("BS_Tracer", new Color(1f, 0.82f, 0.4f), 6f);
@@ -246,10 +275,17 @@ namespace Blindspot.EditorTools
                 m.doubleSidedGI = true;
                 EditorUtility.SetDirty(m);
             }
+            SetupFoliageKeywords();                  // _BS_TRANSLUCENT nas folhagens (BlindspotSceneBuilder.Atmosphere.cs)
             // gelo com brilho especular, neve com leve sheen — o resto continua fosco
             Mat("BS_Ice").SetFloat("_Smoothness", 0.62f);
             Mat("BS_Snow").SetFloat("_Smoothness", 0.28f);
             Mat("BS_Snow2").SetFloat("_Smoothness", 0.22f);
+            Mat("BS_CarYellow").SetFloat("_Smoothness", 0.62f); Mat("BS_CarOrange").SetFloat("_Smoothness", 0.62f);   // pintura com verniz
+            Mat("BS_CarStripe").SetFloat("_Smoothness", 0.5f);
+            Mat("BS_CarGlass").SetFloat("_Smoothness", 0.92f);
+            Mat("BS_CarRim").SetFloat("_Metallic", 0.7f); Mat("BS_CarRim").SetFloat("_Smoothness", 0.6f);
+            Mat("BS_CarSpoke").SetFloat("_Metallic", 0.85f); Mat("BS_CarSpoke").SetFloat("_Smoothness", 0.65f);
+            CreateCarMaterials();
         }
 
         const string UalPath = Root + "/ThirdParty/Quaternius_UAL/UAL1_Standard.fbx";
@@ -437,6 +473,18 @@ namespace Blindspot.EditorTools
                 w.unlockAtStreak = 35; w.shootSound = SoundId.ShootRifle;
                 w.recoil = 0.85f; w.screenShake = 0f; w.kickBack = 0.045f; w.kickAngle = 5.5f; w.muzzleFlashScale = 1.2f;
                 w.recoilYaw = 1.8f; w.holdOffset = new Vector3(0.07f, -0.12f, 0.19f); w.stanceYaw = 52f;   // postura de lado: soleira no ombro direito, mão de apoio ao alcance
+                w.twoHanded = true; w.supportUnderBarrel = true; w.shellKind = ShellKind.Rifle;
+            });
+            // Metralhadora "Martelo" (desenho próprio, bs_weapons.py lmg()): 100 tiros em fita, cadência alta e recuo forte,
+            // menos precisa que o fuzil. A arma de "segurar a horda" — recarga longa (abre a tampa e troca a caixa).
+            Make("Weapon_LMG", w =>
+            {
+                w.displayName = "Martelo"; w.modelPrefab = LoadModel("BS_LMG"); w.fireMode = FireMode.FullAuto;
+                w.fireRate = 11f; w.damage = 28f; w.pelletsPerShot = 1; w.spreadAngle = 2f; w.projectileSpeed = 120f;
+                w.projectileLifetime = 1.5f; w.knockback = 2.2f; w.infiniteAmmo = false; w.magazineSize = 100; w.reloadTime = 3.6f; w.reloadStyle = ReloadStyle.Belt;
+                w.unlockAtStreak = 50; w.shootSound = SoundId.ShootLMG;
+                w.recoil = 1.1f; w.screenShake = 0f; w.kickBack = 0.06f; w.kickAngle = 7f; w.muzzleFlashScale = 1.4f;
+                w.recoilYaw = 2.8f; w.holdOffset = new Vector3(0.07f, -0.12f, 0.19f); w.stanceYaw = 52f;   // postura de lado como o fuzil (medir no Weapon Hold Preview)
                 w.twoHanded = true; w.supportUnderBarrel = true; w.shellKind = ShellKind.Rifle;
             });
         }
@@ -923,6 +971,15 @@ namespace Blindspot.EditorTools
             landRun.hasExitTime = true; landRun.exitTime = 0.25f; landRun.duration = 0.18f;
             var landToCrouch = land.AddTransition(crouch); landToCrouch.AddCondition(AnimatorConditionMode.If, 0f, "Crouch");
             landToCrouch.hasExitTime = false; landToCrouch.duration = 0.2f;
+
+            // Entrar/sair do carro (VehicleDriver toca por CrossFade; sem transições automáticas). Clipes da UAL.
+            var carWalk = psm.AddState("Car_Walk"); carWalk.motion = Ual("Walk_Loop"); carWalk.speed = 1.45f / 0.98f;   // 1,45 m/s sem patinar
+            var carOpen = psm.AddState("Car_Open"); carOpen.motion = Ual("Interact"); carOpen.speed = 1.4f;
+            var carSitIn = psm.AddState("Car_SitEnter"); carSitIn.motion = Ual("Sitting_Enter"); carSitIn.speed = 1.25f;
+            var carDrive = psm.AddState("Car_Drive"); carDrive.motion = Ual("Driving_Loop");
+            var carSitOut = psm.AddState("Car_SitExit"); carSitOut.motion = Ual("Sitting_Exit"); carSitOut.speed = 1.0f;
+            // mãos no volante por IK (DriverRig.OnAnimatorIK) -> IK Pass na camada base
+            var layers = ac.layers; layers[0].iKPass = true; ac.layers = layers;
             EditorUtility.SetDirty(ac);
 
             // Zumbis: Locomotion 1D (Speed) + Attack/Hit via Any State.
@@ -1702,6 +1759,10 @@ namespace Blindspot.EditorTools
             var animator = visual.GetComponent<Animator>();
             if (animator == null) animator = visual.AddComponent<Animator>();
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerControllerPath);
+            // personagens alternativos com o MESMO esqueleto: troca só a malha/materiais (PlayerSkin, escolha no menu)
+            var skin = player.AddComponent<PlayerSkin>();
+            Wire(skin, "body", visual.GetComponentInChildren<SkinnedMeshRenderer>(true));
+            WireArray(skin, "skins", PlayableSkins());
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
 
@@ -1754,7 +1815,7 @@ namespace Blindspot.EditorTools
             Wire(controller, "rearFirePoint", rearFire);
             SetMask(controller, "aimMask", aimMask);
 
-            var weapons = new[] { "Weapon_Pistol", "Weapon_Uzi", "Weapon_Shotgun", "Weapon_Rifle" }
+            var weapons = new[] { "Weapon_Pistol", "Weapon_Uzi", "Weapon_Shotgun", "Weapon_Rifle", "Weapon_LMG" }
                 .Select(n => AssetDatabase.LoadAssetAtPath<WeaponData>($"{DataDir}/{n}.asset")).ToArray();
             var weaponSystem = player.AddComponent<WeaponSystem>();
             WireArray(weaponSystem, "loadout", weapons);
@@ -1787,6 +1848,7 @@ namespace Blindspot.EditorTools
                 Wire(weaponRig, "hand" + side, FindDeep(visual.transform, "Hand_" + side));
             }
 
+            if (tdMode) return player;                                    // modo Defesa: TDBuildSystem entra no BuildTowerDefense
             var placer = player.AddComponent<PlacementSystem>();
             WireArray(placer, "items", LoadPlaceables());
             Wire(placer, "controller", controller);
@@ -1936,6 +1998,32 @@ namespace Blindspot.EditorTools
                 el.FindPropertyRelative("minWave").intValue = variants[i].minWave;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            // modo LIVRE: os mesmos zumbis viram itens da 2ª página do modo construção (Z) — índice = variante acima
+            var zombieDefs = new (string name, string desc)[]
+            {
+                ("Zumbi", "O morto comum: lento, mas nunca para."),
+                ("Corredor", "Rápido e magro: chega antes que você recarregue."),
+                ("Inchado", "Explode quando morre ou quando te alcança."),
+                ("Tanque", "Enorme e resistente: derruba barricadas."),
+                ("Cuspidor", "Fica longe e cospe ácido."),
+            };
+            var zombieItems = new List<Object>();
+            for (int i = 0; i < variants.Length && i < zombieDefs.Length; i++)
+            {
+                string path = $"{DataDir}/Placeable_Z_{variants[i].prefab}.asset";
+                var data = AssetDatabase.LoadAssetAtPath<PlaceableData>(path);
+                if (data == null) { data = ScriptableObject.CreateInstance<PlaceableData>(); AssetDatabase.CreateAsset(data, path); }
+                data.displayName = zombieDefs[i].name; data.description = zombieDefs[i].desc;
+                data.prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsDir}/{variants[i].prefab}.prefab");
+                data.zombieVariant = i; data.placeRange = 30f; data.unlockWave = 1; data.maxActive = 99; data.cooldown = 0.15f;
+                data.footprint = new Vector3(0.25f, 0.85f, 0.25f); data.flat = false; data.placeSound = SoundId.ZombieGrowl;
+                data.icon = CaptureIcon(data.prefab, "Icon_Z_" + variants[i].prefab, new Vector3(8f, 160f, 0f));
+                EditorUtility.SetDirty(data);
+                zombieItems.Add(data);
+            }
+            var placer = player.GetComponent<PlacementSystem>();
+            if (placer != null) WireArray(placer, "zombieItems", zombieItems.ToArray());
         }
 
 
@@ -1951,7 +2039,20 @@ namespace Blindspot.EditorTools
         static readonly Vector3 OverpassPos = new Vector3(30f, 0f, 6f);
         static MeshCollider terrainCollider;
 
+        /// <summary>
+        /// Colisor de objeto de cenário. Box = colisor com o FORMATO DA MALHA (MeshCollider estático por peça): uma caixa do
+        /// tamanho total do modelo criava paredes invisíveis (poste caído = laje da largura da cruzeta atravessando a estrada,
+        /// cerca quebrada fechando os vãos, pedra com quinas no ar). Trunk = cápsula só no tronco (copa sem colisão).
+        /// </summary>
         enum Col { None, Trunk, Box, Mesh }
+
+        /// <summary>MeshCollider em cada malha do modelo (estático, côncavo: exato para carro, player, tiros e NavMesh).</summary>
+        static void MeshColliders(GameObject holder)
+        {
+            foreach (var mf in holder.GetComponentsInChildren<MeshFilter>())
+                if (mf.sharedMesh != null && mf.GetComponent<Collider>() == null)
+                    mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+        }
 
         [MenuItem("Blindspot/Build Apocalyptic Forest Scene", priority = 1)]
         public static void BuildForestScene() => BuildOutdoorScene(false);
@@ -1959,12 +2060,13 @@ namespace Blindspot.EditorTools
         [MenuItem("Blindspot/Build Snow Forest Scene", priority = 2)]
         public static void BuildSnowScene() => BuildOutdoorScene(true);
 
-        [MenuItem("Blindspot/Build ALL (Menu + Floresta + Neve)", priority = 20)]
+        [MenuItem("Blindspot/Build ALL (Menu + Floresta + Neve + Vale da Mina)", priority = 20)]
         public static void BuildAllScenes()
         {
             if (Application.isPlaying) { Debug.LogWarning("[Blindspot] Saia do Play Mode antes de montar a cena."); return; }
             BuildOutdoorScene(false);
             BuildOutdoorScene(true);
+            BuildQuarryScene();
             BuildMainMenuScene();
         }
 
@@ -2000,6 +2102,7 @@ namespace Blindspot.EditorTools
                 var mainCam = BuildMainCamera(cameraTarget, controller);
                 mainCam.clearFlags = CameraClearFlags.Skybox;
                 mainCam.farClipPlane = 260f;
+                SetupAtmosphere(sun, snow ? AtmosKind.Snow : AtmosKind.Forest, mainCam);   // nuvens, translucidez, bruma, partículas
                 var rearView = BuildRearCamera(rearAnchor, player.transform);
                 BuildHud(player.GetComponent<WeaponSystem>(), rearView);
                 Wire(controller, "mainCamera", mainCam);
@@ -2008,6 +2111,7 @@ namespace Blindspot.EditorTools
                 BuildManagers();
                 BuildAmbience(snow ? "Amb_Snow" : "Amb_Forest", snow ? SoundId.AmbWolf : SoundId.AmbCrow, 0.4f, true);
                 BuildSpawner(player.transform, spawnPoints);
+                BuildVehicles(player, mainCam);
                 string path = snow ? SnowScenePath : ForestScenePath;
                 BakeNavMesh(env, path.Replace(".unity", "_NavMesh.asset"));
 
@@ -2041,7 +2145,7 @@ namespace Blindspot.EditorTools
         static void UpdateBuildSettings()
         {
             var list = new List<EditorBuildSettingsScene>();
-            foreach (string p in new[] { MenuScenePath, ForestScenePath, SnowScenePath, ScenePath, ArenaBackupPath })
+            foreach (string p in new[] { MenuScenePath, ForestScenePath, SnowScenePath, QuarryScenePath, ScenePath, ArenaBackupPath })
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(p) != null) list.Add(new EditorBuildSettingsScene(p, true));
             EditorBuildSettings.scenes = list.ToArray();
         }
@@ -2060,7 +2164,7 @@ namespace Blindspot.EditorTools
             uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             // ---- Fundo 3D vivo: orla da floresta congelada ao entardecer, horda parada na névoa ----
-            SetupSnowLighting();
+            SetupAtmosphere(SetupSnowLighting(), AtmosKind.Menu, null);
             BuildAmbience("Amb_Snow", SoundId.AmbWolf, 0.28f, false);    // só o vento (o menu não tem SoundManager)
             var backdrop = new GameObject("Backdrop").transform;
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -2111,6 +2215,24 @@ namespace Blindspot.EditorTools
             fireLight.shadows = LightShadows.Soft;
             fireLight.gameObject.AddComponent<LightFlicker>();
 
+            // personagem escolhido (seção PERSONAGEM): de pé à direita, virado para a câmera, no idle do player.
+            // O PlayerSkin troca só malha/materiais (todos os jogáveis têm o mesmo esqueleto).
+            var hero = InstantiateModel("BS_Player", backdrop);
+            hero.name = "CharacterPreview";
+            hero.transform.SetPositionAndRotation(new Vector3(1.65f, 0f, 1.1f), Quaternion.Euler(0f, 210f, 0f));
+            // luz quente fraca vinda do lado do tambor em chamas: sem ela o personagem vira silhueta contra a neve
+            var heroLight = new GameObject("CharacterLight").AddComponent<Light>();
+            heroLight.transform.SetParent(backdrop, false);
+            heroLight.transform.position = new Vector3(0.6f, 1.7f, -0.2f);
+            heroLight.type = LightType.Point; heroLight.color = new Color(1f, 0.72f, 0.5f); heroLight.intensity = 2.2f; heroLight.range = 3.6f;
+            heroLight.shadows = LightShadows.None;
+            var heroAnim = hero.GetComponent<Animator>() ?? hero.AddComponent<Animator>();
+            heroAnim.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerControllerPath);
+            heroAnim.applyRootMotion = false;
+            var heroSkin = hero.AddComponent<PlayerSkin>();
+            Wire(heroSkin, "body", hero.GetComponentInChildren<SkinnedMeshRenderer>(true));
+            WireArray(heroSkin, "skins", PlayableSkins());
+
             // câmera do menu com pós-processamento + neve caindo
             var camGo = new GameObject("MenuCamera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
@@ -2121,7 +2243,7 @@ namespace Blindspot.EditorTools
             camGo.AddComponent<MenuCameraDrift>();
             BuildSnowfall(camGo.transform);
 
-            BuildMenuUi();
+            BuildMenuUi(heroSkin);
 
             EditorSceneManager.SaveScene(scene, MenuScenePath);
             UpdateBuildSettings();
@@ -2141,7 +2263,17 @@ namespace Blindspot.EditorTools
             catch (InvalidOperationException) { module.actionsAsset = null; }
         }
 
-        static void BuildMenuUi()
+        /// <summary>Personagens jogáveis (índice salvo em PlayerPrefs "Blindspot.Character"): 0 = o próprio BS_Player.
+        /// Novo personagem = FBX com o MESMO esqueleto (PLAYER_JOINTS) + entrada aqui e em <see cref="Characters"/>.</summary>
+        static GameObject[] PlayableSkins() => new GameObject[] { null, LoadModel("BS_PlayerCommando") };
+
+        static readonly (string name, string desc)[] Characters =
+        {
+            ("SOBREVIVENTE", "Jaqueta, colete e mochila: o equipamento de quem ficou para trás."),
+            ("SARGENTO LOBO", "Veterano de selva: regata, cartucheira, faca na coxa e cicatriz na sobrancelha."),
+        };
+
+        static void BuildMenuUi(PlayerSkin characterPreview)
         {
             var canvasGo = new GameObject("MenuUI", typeof(RectTransform)) { layer = LayerUI };
             var canvas = canvasGo.AddComponent<Canvas>();
@@ -2163,21 +2295,55 @@ namespace Blindspot.EditorTools
             title.fontStyle = FontStyle.Bold;
             Txt(Rect("Subtitle", root, TopLeft, TopLeft, TopLeft, new Vector2(116f, -262f), new Vector2(900f, 40f)), "SOBREVIVA À HORDA", 30, TextAnchor.UpperLeft, Palette["BS_Hazard"]).fontStyle = FontStyle.Bold;
             Img(Rect("Rule", root, TopLeft, TopLeft, TopLeft, new Vector2(116f, -312f), new Vector2(120f, 4f)), Palette["BS_Hazard"]);
-            Txt(Rect("ChooseMap", root, TopLeft, TopLeft, TopLeft, new Vector2(116f, -420f), new Vector2(900f, 34f)), "ESCOLHA O MAPA", 26, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.75f));
-
-            var maps = new (string scene, string name, string desc, string thumb, Color fallback)[]
-            {
-                ("Scene_ApocalypticForest", "FLORESTA PÓS-APOCALÍPTICA", "Fim de tarde dourado, ruínas tomadas pelo mato.", "Thumb_Forest", new Color(0.42f, 0.36f, 0.22f)),
-                ("Scene_SnowForest", "FLORESTA CONGELADA", "Nevasca ao entardecer. Gelo, névoa e silêncio.", "Thumb_Snow", new Color(0.55f, 0.62f, 0.72f)),
-            };
+            // ---- abas de modo: ONDAS (sobrevivência) / DEFESA (tower defense) ----
             var menu = canvasGo.AddComponent<MainMenu>();
             var so = new SerializedObject(menu);
+            var modeNames = new[] { ("ONDAS", "Sobreviva à horda que vem de todos os lados."), ("DEFESA", "Construa torres e segure os mortos na trilha, com a arma na mão."),
+                ("LIVRE", "Sem zumbis e com tudo liberado: dirija, explore, construa à vontade e coloque zumbis onde quiser.") };
+            var modeList = so.FindProperty("modes");
+            modeList.arraySize = modeNames.Length;
+            var groups = new Transform[modeNames.Length];
+            for (int i = 0; i < modeNames.Length; i++)
+            {
+                var tab = Rect("Tab_" + modeNames[i].Item1, root, TopLeft, TopLeft, TopLeft, new Vector2(116f + i * 250f, -400f), new Vector2(230f, 54f));
+                var tabBg = Img(tab, new Color(1f, 1f, 1f, 0.1f));
+                tabBg.raycastTarget = true;
+                var tabButton = tab.gameObject.AddComponent<Button>();
+                tabButton.targetGraphic = tabBg;
+                var tabLabel = Txt(Stretch("Label", tab), modeNames[i].Item1, 26, TextAnchor.MiddleCenter, Color.white);
+                var group = new GameObject("Mode_" + modeNames[i].Item1, typeof(RectTransform)).transform;
+                group.SetParent(root, false);
+                ((RectTransform)group).anchorMin = Vector2.zero; ((RectTransform)group).anchorMax = Vector2.one;
+                ((RectTransform)group).offsetMin = Vector2.zero; ((RectTransform)group).offsetMax = Vector2.zero;
+                Txt(Rect("ModeDesc", group, TopLeft, TopLeft, TopLeft, new Vector2(118f, -466f), new Vector2(1100f, 30f)), modeNames[i].Item2, 20, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.7f));
+                groups[i] = group;
+                var el = modeList.GetArrayElementAtIndex(i);
+                el.FindPropertyRelative("button").objectReferenceValue = tabButton;
+                el.FindPropertyRelative("background").objectReferenceValue = tabBg;
+                el.FindPropertyRelative("label").objectReferenceValue = tabLabel;
+                el.FindPropertyRelative("group").objectReferenceValue = group.gameObject;
+            }
+            Txt(Rect("DefenseKeys", groups[1], BottomLeft, BottomLeft, BottomLeft, new Vector2(116f, 140f), new Vector2(1300f, 26f)),
+                "B construir torre  ·  E upgrades/vender  ·  G iniciar onda  ·  H início automático  ·  T velocidade 2×", 18, TextAnchor.LowerLeft, new Color(1f, 0.85f, 0.4f, 0.8f));
+            Txt(Rect("FreeKeys", groups[2], BottomLeft, BottomLeft, BottomLeft, new Vector2(116f, 140f), new Vector2(1300f, 26f)),
+                "B construir (tudo liberado, sem limite)  ·  Z colocar zumbis  ·  TAB troca itens/zumbis  ·  F dirigir  ·  V câmera", 18, TextAnchor.LowerLeft, new Color(1f, 0.85f, 0.4f, 0.8f));
+
+            var maps = new (string scene, string name, string desc, string thumb, Color fallback, int mode)[]
+            {
+                ("Scene_ApocalypticForest", "FLORESTA PÓS-APOCALÍPTICA", "Fim de tarde dourado, ruínas tomadas pelo mato.", "Thumb_Forest", new Color(0.42f, 0.36f, 0.22f), 0),
+                ("Scene_SnowForest", "FLORESTA CONGELADA", "Nevasca ao entardecer. Gelo, névoa e silêncio.", "Thumb_Snow", new Color(0.55f, 0.62f, 0.72f), 0),
+                ("Scene_TD_ValeDaMina", "VALE DA MINA", "Pedreira ao pôr do sol. Os mortos saem da mina e seguem os trilhos.", "Thumb_Quarry", new Color(0.62f, 0.44f, 0.31f), 1),
+                ("Scene_ApocalypticForest", "FLORESTA PÓS-APOCALÍPTICA", "Livre: carros, armas e construções à vontade.", "Thumb_Forest", new Color(0.42f, 0.36f, 0.22f), 2),
+                ("Scene_SnowForest", "FLORESTA CONGELADA", "Livre: a nevasca só para você (e os zumbis que colocar).", "Thumb_Snow", new Color(0.55f, 0.62f, 0.72f), 2),
+            };
             var list = so.FindProperty("maps");
             list.arraySize = maps.Length;
+            var slotInMode = new int[modeNames.Length];
             for (int i = 0; i < maps.Length; i++)
             {
                 var m = maps[i];
-                var card = Rect("Card_" + m.thumb, root, TopLeft, TopLeft, TopLeft, new Vector2(116f + i * 580f, -480f), new Vector2(540f, 380f));
+                int slotIndex = slotInMode[m.mode]++;
+                var card = Rect("Card_" + m.thumb, groups[m.mode], TopLeft, TopLeft, TopLeft, new Vector2(116f + slotIndex * 580f, -510f), new Vector2(540f, 380f));
                 var border = Img(card, new Color(1f, 1f, 1f, 0.15f));
                 border.raycastTarget = true;
                 var pic = Stretch("Thumb", card, 5f);
@@ -2189,7 +2355,7 @@ namespace Blindspot.EditorTools
                 Img(shade, new Color(0f, 0f, 0f, 0.72f)).raycastTarget = false;
                 Txt(Rect("Name", card, BottomLeft, BottomLeft, BottomLeft, new Vector2(26f, 92f), new Vector2(500f, 40f)), m.name, 28, TextAnchor.LowerLeft, Color.white).fontStyle = FontStyle.Bold;
                 Txt(Rect("Desc", card, BottomLeft, BottomLeft, BottomLeft, new Vector2(26f, 56f), new Vector2(500f, 30f)), m.desc, 18, TextAnchor.LowerLeft, new Color(1f, 1f, 1f, 0.75f));
-                Txt(Rect("Play", card, BottomLeft, BottomLeft, BottomLeft, new Vector2(26f, 18f), new Vector2(300f, 30f)), "JOGAR  ▶", 22, TextAnchor.LowerLeft, Palette["BS_Hazard"]).fontStyle = FontStyle.Bold;
+                Txt(Rect("Play", card, BottomLeft, BottomLeft, BottomLeft, new Vector2(26f, 18f), new Vector2(300f, 30f)), m.mode == 1 ? "DEFENDER  ▶" : m.mode == 2 ? "EXPLORAR  ▶" : "JOGAR  ▶", 22, TextAnchor.LowerLeft, Palette["BS_Hazard"]).fontStyle = FontStyle.Bold;
                 var button = card.gameObject.AddComponent<Button>();
                 button.targetGraphic = border;
                 var colors = button.colors; colors.highlightedColor = Color.white; colors.pressedColor = new Color(0.8f, 0.8f, 0.8f); button.colors = colors;
@@ -2198,7 +2364,40 @@ namespace Blindspot.EditorTools
                 var el = list.GetArrayElementAtIndex(i);
                 el.FindPropertyRelative("sceneName").stringValue = m.scene;
                 el.FindPropertyRelative("button").objectReferenceValue = button;
+                el.FindPropertyRelative("freeMode").boolValue = m.mode == 2;
             }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            // ---- PERSONAGEM: ◀ nome ▶ + descrição; o modelo 3D do fundo troca junto ----
+            var cp = Rect("Character", root, TopRight, TopRight, TopRight, new Vector2(-60f, -110f), new Vector2(560f, 196f));
+            Img(cp, new Color(0f, 0f, 0f, 0.5f));
+            Txt(Rect("Label", cp, TopLeft, TopLeft, TopLeft, new Vector2(26f, -18f), new Vector2(500f, 26f)), "PERSONAGEM", 20, TextAnchor.UpperLeft, Palette["BS_Hazard"]);
+            Button Arrow(string n, float x, string glyph)
+            {
+                var r = Rect(n, cp, TopLeft, TopLeft, TopLeft, new Vector2(x, -56f), new Vector2(60f, 60f));
+                var bg = Img(r, new Color(1f, 1f, 1f, 0.1f)); bg.raycastTarget = true;
+                var b = r.gameObject.AddComponent<Button>(); b.targetGraphic = bg;
+                var c = b.colors; c.highlightedColor = new Color(1f, 0.85f, 0.4f, 1f); b.colors = c;
+                Txt(Stretch("Glyph", r), glyph, 30, TextAnchor.MiddleCenter, Color.white);
+                return b;
+            }
+            var prev = Arrow("Prev", 26f, "◀");
+            var next = Arrow("Next", 474f, "▶");
+            var charName = Txt(Rect("Name", cp, TopLeft, TopLeft, TopLeft, new Vector2(96f, -56f), new Vector2(368f, 60f)), Characters[0].name, 34, TextAnchor.MiddleCenter, Color.white);
+            var charDesc = Txt(Rect("Desc", cp, TopLeft, TopLeft, TopLeft, new Vector2(26f, -128f), new Vector2(508f, 54f)), Characters[0].desc, 18, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.75f));
+            charDesc.horizontalOverflow = HorizontalWrapMode.Wrap; charDesc.fontStyle = FontStyle.Normal;
+            var chars = so.FindProperty("characters");
+            chars.arraySize = Characters.Length;
+            for (int i = 0; i < Characters.Length; i++)
+            {
+                chars.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue = Characters[i].name;
+                chars.GetArrayElementAtIndex(i).FindPropertyRelative("description").stringValue = Characters[i].desc;
+            }
+            so.FindProperty("characterPreview").objectReferenceValue = characterPreview;
+            so.FindProperty("prevCharacter").objectReferenceValue = prev;
+            so.FindProperty("nextCharacter").objectReferenceValue = next;
+            so.FindProperty("characterName").objectReferenceValue = charName;
+            so.FindProperty("characterDesc").objectReferenceValue = charDesc;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             var quitRect = Rect("QuitButton", root, BottomLeft, BottomLeft, BottomLeft, new Vector2(116f, 70f), new Vector2(200f, 56f));
@@ -2239,15 +2438,15 @@ namespace Blindspot.EditorTools
             bloom.tint.Override(new Color(1f, 0.9f, 0.75f));
             profile.Add<Tonemapping>(true).mode.Override(TonemappingMode.ACES);
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.Override(0.15f); color.contrast.Override(24f); color.saturation.Override(-6f);
+            color.postExposure.Override(0.25f); color.contrast.Override(15f); color.saturation.Override(-8f);   // 28/11: menos contraste (contraluz esmagava)
             color.colorFilter.Override(new Color(1.03f, 0.99f, 0.93f));
             // contraste frio/quente: sombras puxadas para o azul, luzes para o âmbar (tensão do entardecer)
             var split = profile.Add<SplitToning>(true);
             split.shadows.Override(new Color(0.36f, 0.46f, 0.6f)); split.highlights.Override(new Color(1f, 0.8f, 0.58f)); split.balance.Override(-15f);
             var smh = profile.Add<ShadowsMidtonesHighlights>(true);
-            smh.shadows.Override(new Vector4(0.92f, 0.97f, 1.08f, 0.02f));   // contraluz: chão e personagem não podem sumir no preto
+            smh.shadows.Override(new Vector4(0.94f, 0.97f, 1.05f, 0.09f));   // contraluz: chão e personagem não podem sumir no preto (28/11: sombras abertas)
             var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.34f); vignette.smoothness.Override(0.5f);
+            vignette.intensity.Override(0.28f); vignette.smoothness.Override(0.5f);
             var dof = profile.Add<DepthOfField>(true);           // fundo levemente desfocado (profundidade de cena)
             dof.mode.Override(DepthOfFieldMode.Gaussian);
             dof.gaussianStart.Override(38f); dof.gaussianEnd.Override(130f); dof.gaussianMaxRadius.Override(1f);
@@ -2267,11 +2466,13 @@ namespace Blindspot.EditorTools
             bloom.tint.Override(new Color(0.9f, 0.95f, 1f));
             profile.Add<Tonemapping>(true).mode.Override(TonemappingMode.ACES);
             var wb = profile.Add<WhiteBalance>(true);
-            wb.temperature.Override(-14f); wb.tint.Override(2f);
+            wb.temperature.Override(-7f); wb.tint.Override(2f);                 // 28/11: menos azul saturado
             var color = profile.Add<ColorAdjustments>(true);
-            color.postExposure.Override(0.25f); color.contrast.Override(22f); color.saturation.Override(-14f);
+            color.postExposure.Override(0.25f); color.contrast.Override(15f); color.saturation.Override(-24f);
             var split = profile.Add<SplitToning>(true);
-            split.shadows.Override(new Color(0.3f, 0.42f, 0.62f)); split.highlights.Override(new Color(1f, 0.85f, 0.7f)); split.balance.Override(-25f);
+            split.shadows.Override(new Color(0.4f, 0.46f, 0.56f)); split.highlights.Override(new Color(1f, 0.86f, 0.72f)); split.balance.Override(-20f);
+            var smh = profile.Add<ShadowsMidtonesHighlights>(true);
+            smh.shadows.Override(new Vector4(0.97f, 0.98f, 1.02f, 0.06f));     // sombras da neve menos chumbadas
             var vignette = profile.Add<Vignette>(true);
             vignette.intensity.Override(0.38f); vignette.smoothness.Override(0.55f); vignette.color.Override(new Color(0.03f, 0.05f, 0.09f));
             var dof = profile.Add<DepthOfField>(true);
@@ -2360,7 +2561,7 @@ namespace Blindspot.EditorTools
         }
 
         /// <summary>Renderiza a câmera principal da cena recém-montada para uma miniatura usada no menu de mapas.</summary>
-        static void CaptureThumbnail(Camera cam, string name)
+        static void CaptureThumbnail(Camera cam, string name, Vector3? shotPos = null, Quaternion? shotRot = null)
         {
             try
             {
@@ -2368,7 +2569,7 @@ namespace Blindspot.EditorTools
                 // enquadramento de "cartão-postal": alto, atrás do player, olhando a clareira e a estrada
                 var shot = new GameObject("ThumbCam").AddComponent<Camera>();
                 shot.CopyFrom(cam);
-                shot.transform.SetPositionAndRotation(GroundPoint(new Vector3(-7f, 0f, -16f)) + Vector3.up * 5.5f, Quaternion.Euler(14f, 22f, 0f));
+                shot.transform.SetPositionAndRotation(shotPos ?? GroundPoint(new Vector3(-7f, 0f, -16f)) + Vector3.up * 5.5f, shotRot ?? Quaternion.Euler(14f, 22f, 0f));
                 shot.fieldOfView = 55f;
                 var rt = new RenderTexture(640, 360, 24, RenderTextureFormat.ARGB32);
                 shot.targetTexture = rt;
@@ -2517,13 +2718,8 @@ namespace Blindspot.EditorTools
                     cap.center = new Vector3(0f, 2f, 0f); cap.radius = 0.32f; cap.height = 4f;
                     break;
                 case Col.Box:
-                    Bounds b = LocalBounds(holder);
-                    var box = holder.AddComponent<BoxCollider>();
-                    box.center = b.center; box.size = b.size;
-                    break;
                 case Col.Mesh:
-                    foreach (var mf in holder.GetComponentsInChildren<MeshFilter>())
-                        mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                    MeshColliders(holder);
                     break;
             }
             Vector3 pos = GroundPoint(xz) + Vector3.down * sink;
@@ -2826,8 +3022,9 @@ namespace Blindspot.EditorTools
                 "", 28, TextAnchor.MiddleCenter, Color.white);
             var toast = Txt(Rect("Toast", root, Center, Center, Center, new Vector2(0f, 190f), new Vector2(1400f, 70f)), "", 40, TextAnchor.MiddleCenter, Color.white);
 
-            // barra de itens: 4 armas + barricada
-            const int slotCount = 4;
+            // barra de itens: uma casa por arma do loadout (hoje 5, com a metralhadora) + barricada
+            Sprite[] icons = CaptureWeaponIcons(weaponSystem);
+            int slotCount = Mathf.Max(4, icons != null ? icons.Length : 0);
             const float slotSize = 78f, slotGap = 6f;
             int totalSlots = slotCount + 1;
             float barWidth = totalSlots * slotSize + (totalSlots - 1) * slotGap;
@@ -2836,7 +3033,6 @@ namespace Blindspot.EditorTools
             var slotLabels = new Text[slotCount];
             var slotIcons = new Image[slotCount];
             var slotIndicators = new Image[slotCount];
-            Sprite[] icons = CaptureWeaponIcons(weaponSystem);
             for (int i = 0; i < totalSlots; i++)
             {
                 var slot = Rect(i < slotCount ? $"Slot{i + 1}" : "SlotBarricade", bar, BottomLeft, BottomLeft, BottomLeft, new Vector2(i * (slotSize + slotGap), 0f), new Vector2(slotSize, slotSize));
@@ -2924,7 +3120,7 @@ namespace Blindspot.EditorTools
             WireArray(ui, "slotBackgrounds", slotBgs); WireArray(ui, "slotLabels", slotLabels);
             WireArray(ui, "slotIcons", slotIcons); WireArray(ui, "slotIndicators", slotIndicators);
             Wire(ui, "barricadeText", barricadeText); Wire(ui, "toastText", toast); Wire(ui, "damageFlash", damageFlash);
-            BuildBuildBar(root, canvasGo, bar.gameObject, hudFont);
+            if (!tdMode) BuildBuildBar(root, canvasGo, bar.gameObject, hudFont);
             Wire(ui, "gameOverPanel", gameOver.gameObject); Wire(ui, "gameOverStatsText", stats); Wire(ui, "restartButton", button); Wire(ui, "menuButton", menuButton);
 
             gameOver.gameObject.SetActive(false);
@@ -3107,6 +3303,7 @@ namespace Blindspot.EditorTools
         static readonly Vector2 TopLeft = new Vector2(0f, 1f);
         static readonly Vector2 BottomLeft = new Vector2(0f, 0f);
         static readonly Vector2 BottomRight = new Vector2(1f, 0f);
+        static readonly Vector2 TopRight = new Vector2(1f, 1f);
 
         static Material Mat(string name) => AssetDatabase.LoadAssetAtPath<Material>($"{MatsDir}/{name}.mat");
 

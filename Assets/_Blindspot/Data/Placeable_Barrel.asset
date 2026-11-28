@@ -22,3 +22,5 @@ MonoBehaviour:
   footprint: {x: 0.35, y: 0.45, z: 0.35}
   flat: 0
   placeSound: 13
+  zombieVariant: -1
+  placeRange: 0

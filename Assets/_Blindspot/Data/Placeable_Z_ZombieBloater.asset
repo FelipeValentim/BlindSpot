@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2720fd073ae29ce408bdf3a7a4ce9e33, type: 3}
+  m_Name: Placeable_Z_ZombieBloater
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.PlaceableData
+  displayName: Inchado
+  description: "Explode quando morre ou quando te alcan\xE7a."
+  prefab: {fileID: 5053175637235484857, guid: 6089c2945800aad41a8ec5c078ad01de, type: 3}
+  icon: {fileID: 21300000, guid: 72de8e3245c4408468684d63a4d55805, type: 3}
+  unlockWave: 1
+  maxActive: 99
+  cooldown: 0.15
+  footprint: {x: 0.25, y: 0.85, z: 0.25}
+  flat: 0
+  placeSound: 5
+  zombieVariant: 2
+  placeRange: 30

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f039045b9876b5b488d752578b368ba4, type: 3}
+  m_Name: TDEnemy_Inchado
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.TDEnemyData
+  displayName: Inchado
+  prefab: {fileID: 8031221201988569181, guid: 46c4200ec702a0340b5b70db864ced61, type: 3}
+  health: 85
+  speed: 2.6
+  animationReference: 1.9
+  scale: 1
+  reward: 8
+  livesCost: 1
+  armored: 0
+  boss: 0
+  child: {fileID: 11400000, guid: 8ae6affc0bd6b6d46848c804227909de, type: 2}
+  childCount: 4

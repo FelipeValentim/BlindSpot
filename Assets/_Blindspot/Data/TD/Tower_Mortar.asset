@@ -1,0 +1,299 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b5fd9af465b1934cb857e28796eda31, type: 3}
+  m_Name: Tower_Mortar
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.TowerData
+  displayName: Morteiro
+  description: "Alcance enorme, granada lenta em arco com \xE1rea grande. A explos\xE3o
+    acerta camuflados."
+  kind: 5
+  cost: 600
+  prefab: {fileID: 8351036005699250385, guid: 642a9528d56062d4c843bb75bc4239d2, type: 3}
+  icon: {fileID: 21300000, guid: aa9e76ccc9cdf954abfa25d3c7b26af1, type: 3}
+  baseStats:
+    damage: 30
+    fireRate: 0.45
+    range: 45
+    targets: 14
+    splash: 3
+    damageType: 1
+    camoDetection: 0
+    armorPiercing: 0
+    burnDps: 0
+    burnTime: 0
+    slow: 1
+    slowTime: 0
+    stunChance: 0
+    stunTime: 0
+    bossMultiplier: 1
+    projectileSpeed: 18
+  paths:
+  - name: Ogiva
+    tiers:
+    - name: Carga HE
+      description: "Dano \xD71,5."
+      cost: 450
+      mod:
+        damageMul: 1.5
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Ogiva pesada
+      description: "+1 m de \xE1rea e +10 alvos."
+      cost: 1000
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 10
+        splashAdd: 1
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Termob\xE1rica"
+      description: "Dano \xD72,2 e queima 20/s por 3 s."
+      cost: 4000
+      mod:
+        damageMul: 2.2
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 20
+        burnTimeAdd: 3
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Apocalipse
+      description: "Dano \xD73, +2 m e \xD72 contra chefes."
+      cost: 14000
+      mod:
+        damageMul: 3
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 2
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 2
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  - name: "Cad\xEAncia"
+    tiers:
+    - name: Equipe treinada
+      description: "Atira 40% mais r\xE1pido."
+      cost: 400
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1.4
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Carga dupla
+      description: "Atira 50% mais r\xE1pido."
+      cost: 900
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1.5
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Bateria de morteiros
+      description: "Cad\xEAncia \xD72,2."
+      cost: 3500
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 2.2
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Barragem
+      description: "Cad\xEAncia \xD72,5."
+      cost: 10000
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 2.5
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  - name: Especiais
+    tiers:
+    - name: "Granada de fuma\xE7a"
+      description: Deixa 30% mais lento por 2 s.
+      cost: 350
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0.7
+        slowTimeAdd: 2
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Observador avan\xE7ado"
+      description: Mira em camuflados.
+      cost: 700
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 1
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Fragmenta\xE7\xE3o"
+      description: +15 alvos e 20% de atordoar.
+      cost: 2800
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 15
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0.2
+        stunTimeAdd: 0.5
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Arraso
+      description: "Dano \xD71,8, +1,5 m e +20% de atordoar."
+      cost: 9000
+      mod:
+        damageMul: 1.8
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 1.5
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0.2
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  inaccuracy: 1.2
+  fireSound: 29

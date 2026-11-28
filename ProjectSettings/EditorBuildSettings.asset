@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/_Blindspot/Scenes/Scene_SnowForest.unity
     guid: de771245a2c10ab4693083733a378de7
   - enabled: 1
+    path: Assets/_Blindspot/Scenes/Scene_TD_ValeDaMina.unity
+    guid: fcf6a31308106cd4b998f008e51b8997
+  - enabled: 1
     path: Assets/_Blindspot/Scenes/Blindspot_Arena.unity
     guid: 518bdd00aa1fa8c42800c30539a3ead8
   - enabled: 1

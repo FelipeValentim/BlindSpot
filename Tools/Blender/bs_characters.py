@@ -113,13 +113,45 @@ def p_leg(a, s, J):
     a.bone(LL)                                                           # joelheira
     a.box((.095,.045,.115),(kn[0],kn[1]-.072,kn[2]+.01),"BS_VestDark",rot=(-6,0,0),bevel=.016)
     a.box((.11,.012,.025),(kn[0],kn[1]-.05,kn[2]+.035),"BS_Strap")
-    # bota de cano medio, sola grossa
-    a.loft([((an[0],an[1]+0.005,an[2]+0.15),.066,.07),((an[0],an[1],an[2]+0.06),.068,.074),((an[0],an[1]+0.005,0.045),.07,.08)], "BS_Boots", sides=8)
-    a.loft([((an[0],an[1]+0.003,an[2]+0.15),.07,.074),((an[0],an[1]+0.003,an[2]+0.17),.07,.074)], "BS_Strap", sides=8)   # dobra do cano
+    # bota de cano medio (p_boot: biqueira arredondada, sola no contorno do pe)
+    p_boot(a, s, J, [(0.17, .066, .07), (0.06, .068, .074), (0.045, .066, .074)], cuff="BS_Strap")
+
+# Bota compartilhada (player e personagens jogaveis). Antes: o pe era um loft de 3 aneis terminando num corte reto
+# na ponta + uma sola retangular maior que o pe -> a bota parecia "cortada". Agora: biqueira afinando ate fechar
+# arredondada, calcanhar dentro do cano, peito do pe alto e sola que segue o contorno do pe.
+BOOT_RINGS = [   # (dy a partir do tornozelo, z do centro, meia-largura, meia-altura) do calcanhar para a ponta
+    (0.058, 0.058, 0.034, 0.026), (0.035, 0.070, 0.052, 0.040), (-0.015, 0.084, 0.062, 0.054),
+    (-0.085, 0.066, 0.064, 0.036), (-0.135, 0.057, 0.060, 0.027), (-0.168, 0.050, 0.048, 0.020),
+    (-0.186, 0.045, 0.024, 0.012)]
+
+def p_boot(a, s, J, shaft, boot="BS_Boots", sole="BS_Strap", lace="BS_Strap", cuff=None, k=1.0):
+    """shaft = [(dz acima do tornozelo ou z absoluto se < 0.06, rx, ry)] do cano (de cima para baixo).
+    k = escala da largura (personagens mais fortes). Pe e sola presos ao osso Foot; cano ao LowerLeg."""
+    LL, F = "LowerLeg_"+s, "Foot_"+s
+    an, to = J["an_"+s], J["to_"+s]; x = an[0]
+    a.bone(LL)
+    a.loft([((x, an[1] + 0.005, (an[2] + dz) if dz >= 0.06 else dz), rx * k, ry) for (dz, rx, ry) in shaft], boot, sides=8)
+    if cuff: a.loft([((x, an[1] + 0.003, an[2] + shaft[0][0] - 0.02), shaft[0][1] * k + 0.004, shaft[0][2] + 0.004),
+                     ((x, an[1] + 0.003, an[2] + shaft[0][0]), shaft[0][1] * k + 0.004, shaft[0][2] + 0.004)], cuff, sides=8)
     a.bone(F)
-    a.loft([((an[0],an[1]+0.05,0.06),.064,.05),((to[0],an[1]-0.08,0.062),.064,.052),((to[0],to[1]+0.005,0.05),.055,.04)], "BS_Boots", sides=8)
-    a.box((.135,.29,.032),(to[0],(an[1]+to[1])*0.5-0.005,0.016),"BS_Strap",bevel=.008)
-    a.box((.08,.02,.02),(to[0],an[1]-0.03,0.105),"BS_Strap",rot=(30,0,0))  # cadarco
+    toe_y = to[1] - 0.016                                                    # a ponta passa um pouco do osso do dedo
+    sy = (toe_y - an[1]) / BOOT_RINGS[-1][0]                                  # estica os aneis ate a ponta deste pe
+    rings = [((x, an[1] + dy * (sy if dy < 0 else 1.0), z), w * k, h) for (dy, z, w, h) in BOOT_RINGS]
+    a.loft(rings, boot, sides=8)
+    # sola: prisma pelo contorno do pe (1 cm mais larga) do calcanhar a ponta, levantada na ponta (toe spring)
+    out = [(c[1], w + 0.008) for (c, w, h) in rings]
+    pts = [(x + w, y) for (y, w) in out] + [(x - w, y) for (y, w) in reversed(out)]
+    top = lambda y: 0.03 if y > toe_y + 0.05 else 0.03 + (toe_y + 0.05 - y) * 0.12
+    bot = lambda y: 0.0 if y > toe_y + 0.05 else (toe_y + 0.05 - y) * 0.16
+    ring_b = [a.bm.verts.new((px, py, bot(py))) for (px, py) in pts]
+    ring_t = [a.bm.verts.new((px, py, top(py))) for (px, py) in pts]
+    for v in ring_b + ring_t: v[a.layer] = a.bidx(F); v[a.layer2] = 0; v[a.wl] = 0.0
+    n = len(pts); faces = [a.bm.faces.new(list(reversed(ring_b))), a.bm.faces.new(ring_t)]
+    for i in range(n):
+        j = (i + 1) % n; faces.append(a.bm.faces.new((ring_b[i], ring_b[j], ring_t[j], ring_t[i])))
+    a._paint(faces, sole, tag=False)
+    for dy, z in ((-0.066, 0.112), (-0.086, 0.100), (-0.106, 0.092)):                           # cadarco no peito do pe (frente do cano)
+        a.box((0.064 * k, 0.012, 0.007), (x, an[1] + dy * (sy if sy < 1.2 else 1.0), z + 0.002), lace, rot=(27, 0, 0))
 
 def p_arm(a, s, J):
     UA, LA, H, CL = "UpperArm_"+s, "LowerArm_"+s, "Hand_"+s, "Clavicle_"+s
@@ -137,30 +169,36 @@ def p_arm(a, s, J):
     # ombro estruturado (reforco da jaqueta)
     a.bone(UA)
     a.loft([(lerp(sh,el,-0.12),.086,.084),(lerp(sh,el,0.12),.084,.082),(lerp(sh,el,0.3),.075,.073)], "BS_JacketDark", sides=8)
-    # luva tatica sem dedos: palma enluvada + 4 dedos (3 falanges) e polegar ja curvados na pose de empunhadura
-    # (o IK sempre poe a mao numa empunhadura). pn = normal da palma (para o corpo na bind "A"), w = lado do indicador.
+    p_hand(a, s, J)
+
+def p_hand(a, s, J, glove="BS_Glove", skin="BS_Skin", strap="BS_Strap"):
+    """Mao na pose de empunhadura (compartilhada pelos personagens jogaveis: o IK das armas conta com ela).
+    Luva sem dedos: palma enluvada + 4 dedos (3 falanges) e polegar ja curvados (o IK sempre poe a mao numa empunhadura).
+    pn = normal da palma (para o corpo na bind "A"), w = lado do indicador."""
+    H = "Hand_"+s
+    wr, hd = J["wr_"+s], J["hd_"+s]
     a.bone(H)
     d = (Vector(hd)-Vector(wr)).normalized()
     p = lambda k: Vector(wr)+d*k
     pn = Vector((-1,0,0) if s == "L" else (1,0,0)); pn = (pn - d*pn.dot(d)).normalized()
     w = Vector((0,-1,0)); w = (w - d*w.dot(d) - pn*w.dot(pn)).normalized()
-    a.loft([(tuple(p(-0.01)),.025,.037),(tuple(p(0.03)),.027,.045),(tuple(p(0.066)),.024,.046),(tuple(p(0.078)),.02,.043)], "BS_Glove", sides=6)
-    a.loft([(tuple(p(0.07)+pn*0.004),.016,.045),(tuple(p(0.082)+pn*0.004),.014,.043)], "BS_Glove", sides=6)       # nos dos dedos
+    a.loft([(tuple(p(-0.01)),.025,.037),(tuple(p(0.03)),.027,.045),(tuple(p(0.066)),.024,.046),(tuple(p(0.078)),.02,.043)], glove, sides=6)
+    a.loft([(tuple(p(0.07)+pn*0.004),.016,.045),(tuple(p(0.082)+pn*0.004),.014,.043)], glove, sides=6)       # nos dos dedos
     fingers = ((0.029, 1.0, .0095), (0.01, 1.08, .0098), (-0.009, 1.0, .0094), (-0.027, 0.82, .0082))    # indicador -> minimo
     for i, (off, ln, r) in enumerate(fingers):
         q = p(0.078) + w*off + pn*0.006
         for k, (seg, ang) in enumerate(((0.03, 25 + 4*i), (0.022, 72 + 5*i), (0.017, 112 + 4*i))):
             dk = (d*math.cos(math.radians(ang)) + pn*math.sin(math.radians(ang))).normalized()
             q2 = q + dk*seg*ln
-            a.loft([(tuple(q), r, r*1.05), (tuple(q2), r*0.92, r*0.97)], "BS_Glove" if k == 0 else "BS_Skin", sides=5, cap=True)
+            a.loft([(tuple(q), r, r*1.05), (tuple(q2), r*0.92, r*0.97)], glove if k == 0 else skin, sides=5, cap=True)
             q = q2
     # polegar: sai da base da palma pelo lado do indicador e envolve a empunhadura
     t0 = p(0.018) + w*0.03 + pn*0.012
     t1 = t0 + (d*0.45 + w*0.55 + pn*0.7).normalized()*0.036
     t2 = t1 + (d*0.65 + pn*0.75 - w*0.15).normalized()*0.027
-    a.loft([(tuple(t0), .0125, .0135), (tuple(t1), .011, .012)], "BS_Glove", sides=5)
-    a.loft([(tuple(t1), .0105, .011), (tuple(t2), .0095, .01)], "BS_Skin", sides=5)
-    a.box((.03,.05,.03),tuple(p(0.0)),"BS_Strap",bevel=.006)   # velcro do punho
+    a.loft([(tuple(t0), .0125, .0135), (tuple(t1), .011, .012)], glove, sides=5)
+    a.loft([(tuple(t1), .0105, .011), (tuple(t2), .0095, .01)], skin, sides=5)
+    a.box((.03,.05,.03),tuple(p(0.0)),strap,bevel=.006)   # velcro do punho
 
 def p_head(a, J):
     """Cabeca 10 lados: queixo, mandibula, macas e cranio com o rosto deslocado para frente."""
@@ -201,13 +239,20 @@ def p_head(a, J):
     a.ico(0.046,(0, 0.118, z(0.86)), "BS_Hair", scale=(1,0.9,0.85), subdiv=1, noise=0.12, seed=3)               # coque
     a.loft([((0,0.1,z(0.83)),.032,.028),((0,0.108,z(0.85)),.032,.028)], "BS_Leather", sides=8)                # elastico
 
+# Juntas do esqueleto jogavel (Humanoid na Unity). COMPARTILHADAS por todos os personagens jogaveis (bs_commando.py):
+# mesmo esqueleto = mesmos clipes de mocap, mesmo IK das armas, mesmo agachar e mesma pose de motorista.
+PLAYER_JOINTS = {"hip_c":(0,0,0.96), "spine_mid":(0,0.005,1.2), "spine_top":(0,0.015,1.45),
+                 "head_base":(0,0.0,1.552), "head_top":(0,0.012,1.795),
+                 "clav_L":(0.03,0.0,1.425), "sh_L":(0.198,0.01,1.405), "el_L":(0.265,0.035,1.125), "wr_L":(0.305,-0.015,0.865),
+                 "hip_L":(0.1,0,0.94), "kn_L":(0.11,-0.02,0.51), "an_L":(0.115,0.01,0.09), "to_L":(0.115,-0.17,0.03),
+                 "hand_len":0.09}
+
 def build_player(sc):
-    J = joints({"hip_c":(0,0,0.96), "spine_mid":(0,0.005,1.2), "spine_top":(0,0.015,1.45),
-                "head_base":(0,0.0,1.552), "head_top":(0,0.012,1.795),
-                "clav_L":(0.03,0.0,1.425), "sh_L":(0.198,0.01,1.405), "el_L":(0.265,0.035,1.125), "wr_L":(0.305,-0.015,0.865),
-                "hip_L":(0.1,0,0.94), "kn_L":(0.11,-0.02,0.51), "an_L":(0.115,0.01,0.09), "to_L":(0.115,-0.17,0.03),
-                "hand_len":0.09})
+    J = joints(PLAYER_JOINTS)
     a = Asset("BS_Player")
+    # mantem as cores que o player sempre teve no jogo (colete/bolsos/joelheiras cor da calca com borda escura): ver
+    # legacy_bevel_main em Asset.box. False = cores "de projeto" (colete e joelheiras escuros).
+    a.legacy_bevel_main = True
     for s in ("L","R"): p_leg(a, s, J)
     hb, ht = (0,0,0.86), J["spine_top"]
     # ---- tronco: camiseta (frente aberta) + jaqueta ----

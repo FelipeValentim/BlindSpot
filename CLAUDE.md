@@ -10,7 +10,8 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
   nunca recompile/reconstrua cena com o jogo rodando (hot reload gera NullReference).
 - **Cenas são geradas por código.** Não edite cenas/prefabs à mão como fonte da verdade: altere
   `Assets/_Blindspot/Scripts/Editor/BlindspotSceneBuilder.cs` e rode o menu:
-  - `Blindspot > Build ALL (Menu + Floresta + Neve)` → refaz as três cenas jogáveis abaixo, na ordem certa
+  - `Blindspot > Build ALL (Menu + Floresta + Neve + Vale da Mina)` → refaz todas as cenas jogáveis abaixo, na ordem certa
+  - `Blindspot > Build Vale da Mina (modo Defesa)` → `Scenes/Scene_TD_ValeDaMina.unity` (ver seção Modo Defesa)
   - `Blindspot > Build Main Menu` → `Scenes/Scene_MainMenu.unity` (índice 0 do Build Settings; cards de mapa usam
     as miniaturas `UI/Thumb_Forest|Thumb_Snow.png`, capturadas ao montar cada mapa)
   - `Blindspot > Build Apocalyptic Forest Scene` → `Scenes/Scene_ApocalypticForest.unity` (golden hour)
@@ -83,6 +84,26 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
   um corvo/lobo 3D a 24–42 m em volta do jogador (emissor próprio, não rouba vozes do SoundManager).
 - Iluminação: floresta em contraluz (sol a 13°) e neve têm uma `Fill Light` direcional oposta ao sol, sem sombra
   (`AddFillLight`) — sem ela o chão, o player e os zumbis viravam silhueta preta olhando para o sol.
+- **Efeitos de luz e atmosfera (28/11/2026, adaptados do Technical Driver)** — `BlindspotSceneBuilder.Atmosphere.cs`,
+  `SetupAtmosphere(sol, AtmosKind, câmera)` em floresta, neve, Vale da Mina e menu; valores por mapa em `AtmosPreset`;
+  em jogo, componente `Atmosphere` (objeto "Atmosphere", `[ExecuteAlways]`, zera os globais no `OnDisable`):
+  1) sombra de nuvem = cookie `VFX/Textures/T_CloudShadow.png` no sol (rolado pelo `Atmosphere`; apague o PNG para regerar,
+     o `.meta` fica). Sol baixo (13–24°) ⇒ luz direta fraca no chão: a nuvem tira 70% (com 40% mudava 3,6% dos pixels);
+  2) folhagem translúcida contra o sol: materiais de `FoliageMats` no shader **gerado** `Shaders/Foliage.shader`
+     ("Blindspot/Foliage" = URP Lit + `BSTranslucency.hlsl` no fragmento ForwardLit, keyword `_BS_TRANSLUCENT`) —
+     regerar com `Tools/gen_foliage_shader.py` quando o URP mudar; nunca editar à mão. A fórmula usa o MATIZ da folha
+     (cor / maior canal): `albedo²` do Technical Driver some com as cores escuras chapadas do low poly;
+  3) névoa por altura + brilho do sol + raios: `Shaders/Atmosphere.shader` num `FullScreenPassRendererFeature`
+     "Atmosphere" do `PC_Renderer`, **antes do pós** (antes dos transparentes travou a GPU no Technical Driver). Passa
+     direto em câmera ortográfica (ícones) e em cena sem o componente. A floresta já tinha feixes falsos (`LightShafts`):
+     raios de tela moderados lá;
+  5) partículas `AmbientFX` só na floresta (`AmbientParticles`: emissor 4 m à frente da câmera, partículas no mundo):
+     poeira dourada, paina, agulhas caindo (Vale da Mina já tem `DustMotes`; a neve tem a nevasca);
+  6) cor: menos contraste e sombras abertas (`ShadowsMidtonesHighlights`) nos três perfis; neve menos azul saturada.
+  Lens flare ficou de fora de propósito (sol de frente atrapalharia a mira).
+  Conferir: `AtmosphereProbe.CaptureScenes(tag)` / `Capture(tag, quadrosTempo)` (Editor) → `Captures/Atmos/<cena>_<vista>_<tag>.png`
+  com câmeras fixas (costas, contraluz, afavor, alto). Custo medido na floresta 1080p (editor, com pós): quadro ~4,3 ms;
+  atmosfera ~0,6 ms; translucidez, nuvem e partículas abaixo do ruído (±0,3 ms). Partículas só simulam no Play.
 - HUD v2: barra de itens central (ícones renderizados dos modelos em `UI/Icon_*.png` a cada build) + medidor em arco
   (`UI/UI_Ring.png`, vida = `fillAmount`) + pílula de status. Sem tremor de câmera no tiro (`CameraJuice.weaponShakeEnabled`).
 - Armas: peças móveis exportadas como sub-objetos (`Mag`, `Slide`, `Pump`) + empties `Bolt`/`Port`; o
@@ -99,6 +120,91 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
   toda a reverberação assada nos clips; os AudioSources ignoram reverb zones. Não há AudioMixer no projeto.
 - `WeaponSystem.unlockAllForTesting` (padrão `true`) libera as 4 armas desde o início; desligue para voltar ao killstreak.
 - Depois de mudar scripts: compilar, conferir o Console (os avisos `NoSubscription` do pacote Unity AI são irrelevantes).
+
+## Veículos (mapas de ondas: floresta e neve)
+
+- **3 carros dirigíveis** (`BlindspotSceneBuilder.Vehicles.cs`, tabela `Cars` de `CarSpec`: modelo, rodas, massa, motor,
+  câmbio, colisores, escala dos mostradores): `Car_GT` (próprio: GT cupê laranja, substituiu o antigo muscle car amarelo), `Car_F599` e `Car_Panamera` (low poly CC-BY 4.0 de
+  kulonee — créditos em `Models/Vehicles/CREDITS.md`, obrigatórios nos créditos do jogo). O builder procura um trecho livre da
+  estrada para cada um (senão nasce em cima de carcaça/barril e capota).
+- **Física** (`Vehicles/VehicleController`): WheelColliders, curva de torque, câmbio automático de 6 marchas, diferencial
+  aberto RWD, ABS/TCS/ESC, limite de esterço pela aderência, Ackermann, barras anti-rolagem, downforce/arrasto, freio de mão.
+  Medir com `VehicleTestBench.Setup("F599")` + `Accel/Brake/Corner(kmh, volante)/Handbrake/Park` (no Play pausado, com o
+  `VehicleDriver` desligado — ele regrava as entradas do teclado todo quadro). Referência (muscle antigo, mesma física): 0-100 5,0 s;
+  F599 4,3 s / 100-0 32 m; Panamera 4,9 s / 34 m; todos estáveis em curva a 80 e 120 km/h.
+- **Controles** (`VehicleDriver` no player): F entra/sai (sai abaixo de 16 km/h), W/S/A/D, Espaço freio de mão,
+  **V alterna câmera de perseguição ↔ primeira pessoa** (lembrada entre carros). `VehicleCamera` (ordem −100, antes do
+  CinemachineBrain) tem o modo interno nos olhos do empty `DriverEye`: free-look com recentralização, olhar entra na curva,
+  cabeça empurrada pelas acelerações, near clip 0,03.
+- **Interior/primeira pessoa** (`VehicleCockpit`): volante (`SteeringWheel`) e ponteiros (`Needle_Speed`, `Needle_Rpm`) são
+  sub-objetos do FBX com pivô no centro de giro; o eixo vem do empty `<peça>_Axis` (gravado pelo builder no espaço do pai;
+  ângulo positivo = horário para o motorista). Só na câmera interna: retrovisor ao vivo (câmera de ré → RenderTexture num quad
+  sobre os empties `RearMirror`/`RearMirror_N`, espelhada) e luz de cabine sem sombra. Vidro `BS_CarGlass` é Lit transparente,
+  dupla face e sem sombra; forro `BS_CarLining` dupla face.
+- **Padrão de arte dos carros** (obrigatório): low poly FACETADO esculpido, nível das referências em `Tools/Reference`
+  (casca única por seções transversais — ≥ 24 seções × ≥ 13 pontos —, vincos, para-lamas saltados, faróis/grade embutidos;
+  nada de caixa sobre caixa). Como há primeira pessoa, **todo carro precisa de interior completo** (painel, instrumentos,
+  console, bancos, forros de porta, pedais, retrovisor, quebra-sóis, cintos). Conferir sempre por render antes de dar como
+  pronto: `Tools/Blender` + o script de prévia da cabine (vistas FP, passageiro, corte de cima/lado, externa).
+- **Modelos**: `bs_vehicles.py` → `BS_CarGT`/`BS_CarWheel` (função genérica `interior(a, cfg)` com dicionário de medidas da
+  cabine, ex. `GT_CABIN`; para-brisa largo com coluna A diagonal à parte, largura em metros limitada a meio segmento;
+  caixas de roda escuras; roda 20" com `revolve()` — NUNCA loft com perfil que vai e volta em X: o loft orienta cada anel
+  pela direção do percurso, espelha os anéis e as faces cruzam o centro virando um disco). `bs_refcars.py` converte os .glb de
+  `Tools/Reference`: janelas = faces na cor (0,06; 0,09; 0,11) da textura-paleta (exceto teto) → vidro; casca duplicada para
+  dentro como forro (com abas na borda das janelas); mesmo `interior()` com as medidas tiradas por raio (`REFCARS`); rodas
+  dianteira/traseira separadas; textura em `Models/Vehicles/Textures/<ID>_Base|_Emit.png` (Point, sem mipmap) no material
+  `BS_<ID>Body`. Material novo ⇒ cor no `Palette` do builder (as do interior já estão).
+- **Entrar/sair animado** (`VehicleDriver.EnterRoutine/ExitRoutine`, clipes da UAL nos estados `Car_Walk`, `Car_Open`,
+  `Car_SitEnter`, `Car_Drive`, `Car_SitExit` do Animator do player, sem transições automáticas): anda até o empty
+  `DoorPoint_L/R`, puxa a maçaneta, a porta abre (`VehicleDoors`: peças `Door_L/R` com pivô na dobradiça + empty
+  `Door_X_Axis`; o builder testa o sinal que abre para fora), senta, a porta bate. Sair = inverso (abaixo de 4 km/h; acima
+  disso pula fora na hora). O motorista fica visível: `DriverRig` (no objeto do Animator, camada base com IK Pass) prende o
+  osso Hips no empty `Seat`, põe as mãos no aro às 10h10 (punho 7,5 cm para fora do aro) e os pés nos pedais por IK, e
+  esconde a cabeça só na câmera interna. Banco = assoalho + `seat_h` (0,22; Panamera 0,26) e olho = quadril + 0,60: mais
+  alto, o capacete do player atravessa o teto. Portas do GT saem da casca (`in_door`); as do F599/Panamera são recortadas
+  da malha com `bisect_plane` nos planos da porta (região `door` em `REFCARS`), levando o forro de porta do interior.
+- Camada 11 Vehicle (ignora Enemy na física); atropelamento por OverlapBox; NavMeshObstacle só esculpe parado.
+- Câmbio: reduções pelo giro das RODAS (não do motor — a embreagem patinando segurava ~3.400 rpm e o carro ficava preso em
+  marcha alta) e 1ª direto abaixo de 2 m/s; controle de tração dosa com piso de 35% (zerar matava o acelerador em trancos/
+  obstáculos); o Rigidbody é acordado ao acelerar (WheelCollider não acorda o corpo).
+- HUD dirigindo: velocímetro no centro de baixo; a barra de armas e a linha de teclas do HUD de a pé somem (`hideWhileDriving`).
+- **Colisores do cenário**: `Col.Box` agora gera MeshCollider com o formato da malha (`MeshColliders`), em `PlaceEnv` e `PlaceQ`.
+  Nunca use a caixa do bounds do modelo inteiro: o poste caído virava uma laje invisível da largura da cruzeta atravessando a
+  estrada (carro travava), cercas quebradas fechavam os vãos e pedras tinham quinas no ar. Árvores: cápsula só no tronco.
+
+## Modo LIVRE (aba LIVRE do menu: floresta ou neve)
+
+- `Core/GameSession.FreeMode` (estático, gravado pelo `MainMenu` ao abrir o mapa — `MapEntry.freeMode`): sem ondas
+  (`WaveSpawner` não roda `RunWaves`), as 4 armas liberadas, todos os itens de construção liberados sem limite e com
+  espera curta (`PlacementSystem.MaxActive`/`freeModeCooldown`), HUD mostra "MODO LIVRE".
+- **Colocar zumbis**: tecla **Z** abre a 2ª página do modo construção (TAB troca itens/zumbis). Itens
+  `Data/Placeable_Z_*` (criados em `BuildSpawner`; `PlaceableData.zombieVariant` = índice em `WaveSpawner.variants`,
+  `placeRange` 30 m). O ponto mirado é projetado no chão por raio; `WaveSpawner.SpawnAt` usa o pool e a IA normal (o zumbi
+  já caça o jogador). Fantasma do zumbi: componentes removidos em ordem de dependência (scripts → juntas → resto → Rigidbody).
+- Testar no editor: no Play, `GameSession.FreeMode = true` e `SceneManager.LoadScene(...)` (o Play recarrega o domínio e zera
+  o estático; abrir a cena direto = modo ONDAS).
+
+## Modo DEFESA (tower defense estilo Sanctum + Bloons TD)
+
+- Menu: abas **ONDAS / DEFESA / LIVRE** (`MainMenu.modes`, último modo salvo em PlayerPrefs). Defesa = mapa **Vale da Mina**.
+- **Mapa** (`BlindspotSceneBuilder.Quarry.cs` + `Tools/Blender/bs_quarry.py`): pedreira ao entardecer, cava em patamares
+  (fundo 0 · bancadas 3,5/7 · paredão 12+), estratos coloridos nos paredões, trilhos sobre a trilha, mina (entrada) a oeste,
+  forte (base) no platô leste via rampa. A trilha `TDTrail` (C#) = `TRAIL_UNITY` (Python) — **mude nos dois** (Chaikin ×3 igual).
+  Modelos: `Models/Quarry` (terreno 1 m/célula com material por triângulo, trilhos, portal, castelo de mineração,
+  escavadeira, esteira, barracos, lampiões com `LightPoint`, paliçada, torre de vigia, portão, minério, rochas).
+- **Sistema** (`Scripts/TowerDefense`, builder `BlindspotSceneBuilder.TD.cs`, dados em `Data/TD`):
+  `TDPath` (pontos densos, inimigos andam por distância — sem NavMesh), `TDEnemy` (blindado/camuflado/regenerador/
+  fortificado/chefe com filhos; tiro do jogador em blindado = 20%), `Tower` (6 tipos, 3 caminhos × 4 níveis, regra do
+  BTD6: 2 caminhos e só um além do nível 2; prioridade de alvo), `TDGameManager` (dinheiro, vidas, ondas, pools; G onda,
+  H auto, T 2×), `TDBuildSystem` (B constrói, E abre o painel com cursor livre — `GameManager.CursorFree`), `TDEffects`
+  (traçantes/raios/granadas em pool), `TDHud`. Torres na camada Barricade (o jogador esbarra, mas mira/atira através).
+  Modelos das torres: `Tools/Blender/bs_towers.py` → `Models/Towers` (base hexagonal + `Head` giratória + `Muzzle`).
+  ⚠️ Peça dentro de peça (neto) sai invertida no FBX — mantenha só filhos diretos da raiz.
+- **Equilíbrio**: tabelas em `CreateTowerData`/`CreateTDWaves` (20 ondas: camuflados na 6, blindados na 8, Colosso na 10,
+  Behemoth na 20). Teste automático: no Play da cena, `TDAutoPlayer.Run(frames, timeScale)` (execute_code, blocos de
+  ~7000 frames; os primeiros frames compilam shaders e são lentos). 1ª simulação: até a onda 10 sem vazar com 3 torres →
+  inimigos +20% de vida e recompensas +50%. ⚠️ Blocos longos nas ondas finais derrubaram o editor (crash D3D12);
+  use blocos menores (~3000) depois da onda 10 e não fique capturando render durante a simulação.
 
 ## Arquitetura (baixo acoplamento)
 
@@ -130,6 +236,29 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
 - Zumbis (Padrão, Corredor, Tanque): 16 ossos (sem Chest/clavículas — compatível com o Ragdoll). Clipes: Idle, Walk,
   Run, Attack, Hit.
 - Convenção de rotação dos ossos nos clipes: X positivo = inclinar para frente/levantar; yaw > 0 = para a esquerda.
+- Bota compartilhada pelos jogáveis: `p_boot()` (biqueira arredondada, sola no contorno do pé, cadarço). O player usa
+  `a.legacy_bevel_main = True`: mantém de propósito as cores que ele sempre teve no jogo (as faces principais das caixas
+  chanfradas ficavam no material 0 por um bug antigo do `box()`, já corrigido para os outros modelos). Com `False`, o
+  colete, os bolsos e as joelheiras saem nas cores "de projeto" (escuras).
+
+## Personagens jogáveis (seção PERSONAGEM do menu)
+
+- **Todos os jogáveis usam o MESMO esqueleto** (`PLAYER_JOINTS`, 19 ossos). A troca não mexe no rig: `Player/PlayerSkin`
+  (no Player e no `CharacterPreview` do menu) substitui malha e materiais do SkinnedMeshRenderer do Visual e remapeia os
+  ossos pelo nome — Animator/avatar Humanoid, mocap da UAL, IK das armas, `DriverRig` e 1ª pessoa seguem iguais. O
+  renderer é desligado/religado na troca (senão o buffer de skinning fica do tamanho antigo: "Rendering stopped ...
+  vertex stride"). Índice salvo em PlayerPrefs `Blindspot.Character` (0 = player padrão); o `MainMenu` grava (◀ ▶) e o
+  `PlayerSkin.Awake` aplica em todos os modos.
+- Lista no builder: `PlayableSkins()` (FBX) + `Characters` (nome/descrição). Personagem novo = FBX com o mesmo esqueleto,
+  exportado com as MESMAS opções do player (`export(..., animated=True)`), materiais na `Palette`, entrada nas duas listas.
+- **Sargento Lobo** (original, comando dos anos 80): `Tools/Blender/bs_commando.py` → `Models/BS_PlayerCommando.fbx`
+  (`export_commando()`), 4,8 mil triângulos, 13 materiais, sem clipes (usa os do player). Etapas e verificações do super
+  prompt low poly: `render_stage`, `studio_renders` (estúdio/floresta/neve/valores), `audit_lobo` (L5 + linha de base de
+  interseções em `Captures/Lobo/E5_intersecoes_base.json`), `pose_tests` (corrida, agachado, mira, dirigindo, braços para
+  cima, por IK no próprio esqueleto), `feet_closeup`, `make_lobo` (E7: remove faces sempre ocultas — só as que ficam
+  dentro de outra peça na pose de descanso E nas 5 poses). Renders em `Captures/Lobo`; paleta em `Captures/paleta_sgt_lobo.svg`.
+- Luz de cabine do carro (`VehicleCockpit`): à frente e um pouco acima do olho, intensidade 0,55 — perto dos antebraços,
+  a pele nua do Lobo estourava.
 
 ## Layers
 

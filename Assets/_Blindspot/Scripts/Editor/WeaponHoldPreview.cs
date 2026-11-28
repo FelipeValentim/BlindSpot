@@ -39,6 +39,7 @@ namespace Blindspot.EditorTools
                 var player = Object.Instantiate(source.gameObject, root.transform);
                 player.transform.localPosition = Vector3.zero;
                 player.transform.localRotation = Quaternion.identity;
+                PoseRender.ApplySkin(player);                        // PoseRender.Skin: medir também com o Sargento Lobo
                 var controller = player.GetComponent<PlayerController>();
                 var weapons = player.GetComponent<WeaponSystem>();
                 var rig = player.GetComponent<PlayerWeaponRig>();
@@ -92,7 +93,8 @@ namespace Blindspot.EditorTools
                         tex.ReadPixels(new Rect(0, 0, 900, 700), 0, 0); tex.Apply();
                         RenderTexture.active = null;
                         Directory.CreateDirectory("Captures");
-                        File.WriteAllBytes($"Captures/weapon_hold_{i + 1}_{name}{(aiming ? "_aim" : "")}.png", tex.EncodeToPNG());
+                        string skinTag = PoseRender.Skin > 0 ? $"_skin{PoseRender.Skin}" : "";
+                        File.WriteAllBytes($"Captures/weapon_hold_{i + 1}_{name}{(aiming ? "_aim" : "")}{skinTag}.png", tex.EncodeToPNG());
                         Object.DestroyImmediate(tex);
                     }
                 }

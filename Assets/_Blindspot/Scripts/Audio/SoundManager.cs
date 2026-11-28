@@ -12,7 +12,9 @@ namespace Blindspot
         ShootRifle,  // novos ids sempre no fim: o enum é serializado como inteiro
         MagOut, MagIn, BoltRack, ShellInsert, PumpAction,
         HitMarker, Headshot,
-        ShellDrop, ShellDropShotgun, AmbCrow, AmbWolf
+        ShellDrop, ShellDropShotgun, AmbCrow, AmbWolf,
+        TeslaZap, FlameBurst, MortarLaunch,
+        ShootLMG    // metralhadora "Martelo" (Freesound CC0)
     }
 
     [Serializable]
@@ -180,6 +182,7 @@ namespace Blindspot
                 case SoundId.ShootSMG:      d.volume = 0.40f; d.pitchRange = new Vector2(0.90f, 1.10f); break;
                 case SoundId.ShootShotgun:  d.volume = 0.75f; d.pitchRange = new Vector2(0.90f, 1.05f); break;
                 case SoundId.ShootRifle:    d.volume = 0.55f; d.pitchRange = new Vector2(0.94f, 1.06f); break;
+                case SoundId.ShootLMG:      d.volume = 0.58f; d.pitchRange = new Vector2(0.90f, 1.04f); break;   // um pouco mais grave que o fuzil
                 case SoundId.Reload:        d.volume = 0.50f; d.pitchRange = new Vector2(0.95f, 1.08f); break;
                 case SoundId.MagOut:        d.volume = 0.45f; d.pitchRange = new Vector2(0.95f, 1.08f); break;
                 case SoundId.MagIn:         d.volume = 0.55f; d.pitchRange = new Vector2(0.95f, 1.06f); break;
@@ -202,6 +205,9 @@ namespace Blindspot
                 case SoundId.ShellDropShotgun: d.volume = 0.32f; d.pitchRange = new Vector2(0.9f, 1.08f); d.spatialBlend = 0.85f; d.minDistance = 1.5f; d.maxDistance = 14f; d.minInterval = 0.1f; break;
                 case SoundId.AmbCrow:          d.volume = 0.42f; d.pitchRange = new Vector2(0.92f, 1.06f); d.minInterval = 1f; break;   // emissor próprio (AmbientAudio)
                 case SoundId.AmbWolf:          d.volume = 0.5f;  d.pitchRange = new Vector2(0.94f, 1.04f); d.minInterval = 2f; break;
+                case SoundId.TeslaZap:         d.volume = 0.45f; d.pitchRange = new Vector2(0.9f, 1.15f); d.spatialBlend = 0.8f; d.maxDistance = 45f; d.minInterval = 0.06f; break;
+                case SoundId.FlameBurst:       d.volume = 0.4f;  d.pitchRange = new Vector2(0.9f, 1.1f); d.spatialBlend = 0.8f; d.maxDistance = 35f; d.minInterval = 0.12f; break;
+                case SoundId.MortarLaunch:     d.volume = 0.55f; d.pitchRange = new Vector2(0.92f, 1.06f); d.spatialBlend = 0.75f; d.maxDistance = 60f; d.minInterval = 0.08f; break;
                 case SoundId.Impact:        d.volume = 0.20f; d.pitchRange = new Vector2(0.85f, 1.2f); d.spatialBlend = 0.8f; d.minInterval = 0.09f; break;   // ricochete gravado: discreto
             }
             return d;

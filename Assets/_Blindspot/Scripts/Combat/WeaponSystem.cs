@@ -86,7 +86,7 @@ namespace Blindspot
 
         Slot CreateSlot(WeaponData data)
         {
-            var slot = new Slot { data = data, unlocked = unlockAllForTesting || data.unlockAtStreak <= 0, ammo = data.magazineSize };
+            var slot = new Slot { data = data, unlocked = unlockAllForTesting || GameSession.FreeMode || data.unlockAtStreak <= 0, ammo = data.magazineSize };
             Transform parent = weaponSocket != null ? weaponSocket : transform;
 
             if (data.modelPrefab != null)
@@ -133,7 +133,7 @@ namespace Blindspot
         {
             if (shellSoundCount > 0) PlayDueShellSounds();
             if (!GameManager.IsGameplayActive || current < 0) return;
-            if (PlacementSystem.BuildModeActive) return;      // construindo: números/roda/clique são do PlacementSystem
+            if (PlacementSystem.BuildModeActive || TDBuildSystem.Blocking) return;      // construindo (ou painel de torre aberto): números/roda/clique são do modo construção
 
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -144,6 +144,7 @@ namespace Blindspot
                 if (kb.digit2Key.wasPressedThisFrame) TryEquip(1);
                 if (kb.digit3Key.wasPressedThisFrame) TryEquip(2);
                 if (kb.digit4Key.wasPressedThisFrame) TryEquip(3);
+                if (kb.digit5Key.wasPressedThisFrame) TryEquip(4);       // metralhadora "Martelo"
                 if (kb.rKey.wasPressedThisFrame) StartReload();
             }
 

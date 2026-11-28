@@ -115,11 +115,21 @@ class Asset:
         M = Matrix.Translation(Vector(center)) @ Matrix.Rotation(math.radians(rot[2]),4,'Z') @ Matrix.Rotation(math.radians(rot[1]),4,'Y') @ Matrix.Rotation(math.radians(rot[0]),4,'X') @ Matrix.Diagonal((*size,1))
         bmesh.ops.transform(s.bm, matrix=M, verts=vs)
         faces = list({f for v in vs for f in v.link_faces})
-        if bevel > 0:
+        s._paint(faces, m)              # pinta ANTES do chanfro: o bevel troca os vertices e as 6 faces principais
+        if bevel > 0:                   # ficariam inalcancaveis (iam para o material 0 do modelo)
             edges = list({e for f in faces for e in f.edges})
+            before = set(s.bm.faces)
             res = bmesh.ops.bevel(s.bm, geom=edges, offset=bevel, segments=1, affect='EDGES', clamp_overlap=True)
-            faces = [f for f in set(res.get("faces", [])) | {f for v in vs if v.is_valid for f in v.link_faces} if f.is_valid]
-        s._paint(faces, m)
+            # o bevel INVALIDA as 6 faces originais e cria 6 faces principais novas (fora de res["faces"], que traz so o
+            # chanfro/cantos): as novas sao as que nao existiam antes
+            chamfer = set(res.get("faces", []))
+            main = [f for f in s.bm.faces if f not in before and f not in chamfer]
+            faces = main + list(chamfer)
+            s._paint(faces, m)
+            if getattr(s, "legacy_bevel_main", False):
+                # visual ANTIGO (antes da correcao): as 6 faces principais ficavam no material 0 do modelo e so o chanfro
+                # tinha a cor certa. Mantido de proposito onde esse visual ja foi aprovado (player padrao).
+                for f in main: f.material_index = 0
         return faces
 
     def ico(s, radius, center, m, scale=(1,1,1), subdiv=1, noise=0.0, seed=0, rot=(0,0,0)):
@@ -147,8 +157,14 @@ class Asset:
         bmesh.ops.recalc_face_normals(s.bm, faces=faces)
         if bevel > 0:
             edges = list({e for f in faces for e in f.edges})
+            before = set(s.bm.faces)
             res = bmesh.ops.bevel(s.bm, geom=edges, offset=bevel, segments=1, affect='EDGES', clamp_overlap=True)
-            faces = [f for f in set(faces) | set(res.get("faces", [])) if f.is_valid]
+            chamfer = set(res.get("faces", []))
+            faces = [f for f in set(faces) | chamfer if f.is_valid]
+            if getattr(s, "profile_fix", False):
+                # mesmo bug antigo do box(): o bevel invalida as faces principais e cria novas fora de res["faces"],
+                # que ficavam no material 0. As armas antigas mantem o visual aprovado (profile_fix = False).
+                faces += [f for f in s.bm.faces if f not in before and f not in chamfer]
         s._paint(faces, m)
 
     def tube(s, p0, p1, r, m, sides=8, r1=None):
@@ -160,6 +176,8 @@ class Asset:
         ng = [f for f in s.bm.faces if len(f.verts) > 4]
         if ng: bmesh.ops.triangulate(s.bm, faces=ng, quad_method='BEAUTY', ngon_method='BEAUTY')
         if not rigged: bmesh.ops.remove_doubles(s.bm, verts=s.bm.verts, dist=0.0001)
+        loose = [v for v in s.bm.verts if not v.link_faces]           # ex.: aneis de loft com faces puladas (skip)
+        if loose: bmesh.ops.delete(s.bm, geom=loose, context='VERTS')
         if recalc: bmesh.ops.recalc_face_normals(s.bm, faces=s.bm.faces)
         old = bpy.data.objects.get(s.name)
         if old: bpy.data.objects.remove(old, do_unlink=True)

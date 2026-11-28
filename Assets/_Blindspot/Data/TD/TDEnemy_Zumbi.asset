@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f039045b9876b5b488d752578b368ba4, type: 3}
+  m_Name: TDEnemy_Zumbi
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.TDEnemyData
+  displayName: Zumbi
+  prefab: {fileID: 1696708689213129395, guid: c696d4694e2c20546a3faf22f437e828, type: 3}
+  health: 32
+  speed: 3
+  animationReference: 2.6
+  scale: 1
+  reward: 3
+  livesCost: 1
+  armored: 0
+  boss: 0
+  child: {fileID: 0}
+  childCount: 0

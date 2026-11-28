@@ -26,5 +26,11 @@ namespace Blindspot
         [Tooltip("Armadilha rasteira (mina, espinhos, arame): pode ficar no caminho dos zumbis.")]
         public bool flat;
         public SoundId placeSound = SoundId.BarricadePlace;
+
+        [Header("Zumbi (modo livre)")]
+        [Tooltip("≥ 0: em vez de instanciar o prefab, pede ao WaveSpawner um zumbi desta variante (o prefab só serve de fantasma/ícone).")]
+        public int zombieVariant = -1;
+        [Tooltip("Alcance de colocação (m); 0 = o padrão do modo construção.")]
+        public float placeRange;
     }
 }

@@ -101,9 +101,12 @@ namespace Blindspot
         /// <summary>Peças de uma arma, resolvidas uma vez por modelo.</summary>
         class Parts
         {
-            public Transform gripR, gripL, bolt, port, mag, slide, pump;
+            public Transform gripR, gripL, bolt, port, mag, slide, pump, cover;
             public Vector3 magRestPos, slideRestPos, pumpRestPos, magCenter;   // local ao pai da peça
             public Quaternion magRestRot;
+            // tampa da metralhadora de fita: gira no eixo lateral que passa pelo empty Cover_Hinge (espaço do pai da tampa)
+            public Vector3 coverRestPos, coverHinge, coverAxis, coverLatch;     // coverLatch: trava traseira, local à tampa
+            public Quaternion coverRestRot;
         }
         readonly Dictionary<Transform, Parts> partsCache = new Dictionary<Transform, Parts>();
 
@@ -296,8 +299,11 @@ namespace Blindspot
             if (reloading)
             {
                 Vector3 pouch = chest.position - Vector3.up * 0.16f + aimFlat * 0.22f + chestRight * 0.03f;  // porta-carregadores do colete
+                bool belt = data.reloadStyle == ReloadStyle.Belt && parts.cover != null && parts.mag != null;
+                // caixa de munição não cabe no colete: a mão busca a nova na cintura, do lado esquerdo
+                if (belt) pouch = chest.position - Vector3.up * 0.42f - chestRight * 0.16f + aimFlat * 0.1f;
                 float p = weapons.ReloadProgress;
-                palm = shells ? ShellChoreo(p, parts, pouch, U, F) : MagChoreo(p, parts, pouch, U, F);
+                palm = shells ? ShellChoreo(p, parts, pouch, U, F) : belt ? BeltChoreo(p, parts, pouch, U, F) : MagChoreo(p, parts, pouch, U, F);
                 // a mão vira a palma para cima/para a peça enquanto manipula
                 float handling = Mathf.Clamp01(reloadBlend * 2f);
                 lenL = Vector3.Slerp(lenL, (F * 0.3f + R * 0.6f - U * 0.5f).normalized, handling * 0.6f);
@@ -348,6 +354,57 @@ namespace Blindspot
                 if (parts.slide != null) parts.slide.localPosition = parts.slideRestPos;
                 hand = Vector3.Lerp(parts.bolt.position, grip, Seg(p, 0.86f, 1f));
             }
+
+            parts.mag.gameObject.SetActive(magVisible);
+            if (magAt.HasValue)
+            {
+                parts.mag.localRotation = parts.magRestRot;
+                parts.mag.position = magAt.Value - parts.mag.rotation * Vector3.Scale(parts.magCenter, parts.mag.lossyScale);
+            }
+            else { parts.mag.localPosition = parts.magRestPos; parts.mag.localRotation = parts.magRestRot; }
+            return hand;
+        }
+
+        const float CoverOpenDegrees = 65f;   // 80° levava a mão acima da cabeça (parecia continência)
+
+        /// <summary>Gira a tampa (Cover) em torno da dobradiça: 0 = fechada, 1 = aberta (CoverOpenDegrees).</summary>
+        static void SetCover(Parts parts, float open)
+        {
+            Quaternion q = Quaternion.AngleAxis(CoverOpenDegrees * open, parts.coverAxis);
+            parts.cover.localRotation = q * parts.coverRestRot;
+            parts.cover.localPosition = parts.coverHinge + q * (parts.coverRestPos - parts.coverHinge);
+        }
+
+        /// <summary>
+        /// Recarga da metralhadora de fita (ReloadStyle.Belt). Linha do tempo (p = progresso 0..1):
+        /// 0-0,1 mão na trava e abre a tampa · 0,1-0,16 vai à caixa · 0,16-0,32 puxa a caixa (cai em 0,32) ·
+        /// 0,32-0,5 busca outra na cintura · 0,5-0,7 encaixa · 0,7-0,8 fecha a tampa · 0,8-0,92 arma o ferrolho · volta à telha.
+        /// </summary>
+        Vector3 BeltChoreo(float p, Parts parts, Vector3 pouch, Vector3 U, Vector3 F)
+        {
+            Vector3 grip = parts.gripL.position;
+            Transform par = parts.mag.parent;
+            Vector3 magHome = par.TransformPoint(parts.magRestPos + parts.magRestRot * parts.magCenter);
+            Vector3 down = -U;
+            float open = Seg(p, 0.03f, 0.11f) * (1f - Seg(p, 0.72f, 0.79f));
+            SetCover(parts, open);
+            Vector3 latch = parts.cover.TransformPoint(parts.coverLatch);       // segue a tampa enquanto ela gira
+            Vector3 hand;
+            Vector3? magAt = null;
+            bool magVisible = true;
+
+            if (p < 0.04f) hand = Vector3.Lerp(grip, latch, Seg(p, 0f, 0.04f));
+            else if (p < 0.11f) hand = latch;                                                     // levanta a tampa
+            else if (p < 0.16f) hand = Vector3.Lerp(latch, magHome, Seg(p, 0.11f, 0.16f));
+            else if (p < 0.32f) { hand = magHome + down * 0.15f * Seg(p, 0.16f, 0.32f); magAt = hand; }
+            else if (p < 0.5f) { hand = Vector3.Lerp(magHome + down * 0.15f, pouch, Seg(p, 0.32f, 0.5f)); magVisible = false; }
+            else if (p < 0.63f) { hand = Vector3.Lerp(pouch, magHome + down * 0.11f, Seg(p, 0.5f, 0.63f)); magAt = hand; }
+            else if (p < 0.69f) { hand = magHome + down * 0.11f * (1f - Seg(p, 0.63f, 0.69f)); magAt = hand; }
+            else if (p < 0.72f) hand = Vector3.Lerp(magHome, latch, Seg(p, 0.69f, 0.72f));
+            else if (p < 0.8f) hand = latch;                                                      // baixa e bate a tampa
+            else if (p < 0.84f) hand = Vector3.Lerp(latch, parts.bolt != null ? parts.bolt.position : grip, Seg(p, 0.8f, 0.84f));
+            else if (p < 0.9f && parts.bolt != null) hand = parts.bolt.position - F * 0.08f * Seg(p, 0.84f, 0.9f);
+            else hand = Vector3.Lerp(parts.bolt != null ? parts.bolt.position : grip, grip, Seg(p, 0.9f, 1f));
 
             parts.mag.gameObject.SetActive(magVisible);
             if (magAt.HasValue)
@@ -412,6 +469,16 @@ namespace Blindspot
                 events.Add(new ReloadEvent { at = end + (1f - end) * 0.32f, sound = SoundId.PumpAction, kick = 0.6f });
                 events.Add(new ReloadEvent { at = end + (1f - end) * 0.7f, silent = true, kick = 0.9f });   // trava da telha: só o tranco
             }
+            else if (data.reloadStyle == ReloadStyle.Belt && parts.cover != null && parts.mag != null)
+            {
+                events.Add(new ReloadEvent { at = 0.06f, sound = SoundId.MagOut });                    // trava da tampa solta
+                events.Add(new ReloadEvent { at = 0.17f, sound = SoundId.MagOut });                    // caixa saindo
+                events.Add(new ReloadEvent { at = 0.32f, sound = SoundId.EmptyClick, dropMag = true });
+                events.Add(new ReloadEvent { at = 0.68f, sound = SoundId.MagIn, kick = 0.8f });        // caixa encaixa
+                events.Add(new ReloadEvent { at = 0.78f, sound = SoundId.MagIn, kick = 1f });          // tampa bate
+                if (parts.bolt != null) events.Add(new ReloadEvent { at = 0.84f, sound = SoundId.BoltRack });
+                if (parts.bolt != null) events.Add(new ReloadEvent { at = 0.9f, silent = true, kick = 0.7f });
+            }
             else
             {
                 events.Add(new ReloadEvent { at = 0.12f, sound = SoundId.MagOut });
@@ -471,6 +538,7 @@ namespace Blindspot
                 }
                 if (reloadParts.slide != null) reloadParts.slide.localPosition = reloadParts.slideRestPos;
                 if (reloadParts.pump != null) reloadParts.pump.localPosition = reloadParts.pumpRestPos;
+                if (reloadParts.cover != null) SetCover(reloadParts, 0f);
             }
             reloadParts = null;
             reloadModel = null;
@@ -509,6 +577,32 @@ namespace Blindspot
             }
             if (p.slide != null) p.slideRestPos = p.slide.localPosition;
             if (p.pump != null) p.pumpRestPos = p.pump.localPosition;
+            p.cover = FindChild(model, "Cover");
+            Transform hinge = FindChild(model, "Cover_Hinge");
+            if (p.cover != null && hinge != null)
+            {
+                Transform par = p.cover.parent;
+                p.coverRestPos = p.cover.localPosition; p.coverRestRot = p.cover.localRotation;
+                p.coverHinge = par.InverseTransformPoint(hinge.position);
+                var mf = p.cover.GetComponent<MeshFilter>();
+                Bounds b = mf != null ? mf.sharedMesh.bounds : new Bounds(Vector3.zero, Vector3.one * 0.1f);
+                // eixo da dobradiça = eixo lateral da arma (perpendicular ao cano e ao "para cima"), no espaço do pai
+                Transform muzzle = FindChild(model, "Muzzle");
+                Vector3 fwd = muzzle != null ? (par.InverseTransformPoint(muzzle.position) - p.coverHinge) : Vector3.forward;
+                Vector3 up = par.InverseTransformDirection(model.up);
+                Vector3 axis = Vector3.Cross(up, fwd).normalized;
+                // trava = ponto de trás e de cima da tampa (o mais longe da dobradiça ao longo do cano)
+                Vector3 c = b.center, e = b.extents;
+                Vector3 cand1 = c + Vector3.Scale(e, new Vector3(0f, 1f, 1f)), cand2 = c + Vector3.Scale(e, new Vector3(0f, 1f, -1f));
+                Vector3 back = -fwd.normalized;
+                Vector3 l1 = p.coverRestPos + p.coverRestRot * cand1, l2 = p.coverRestPos + p.coverRestRot * cand2;
+                p.coverLatch = Vector3.Dot(l1 - p.coverHinge, back) > Vector3.Dot(l2 - p.coverHinge, back) ? cand1 : cand2;
+                // sentido que ABRE: girar +30° tem de levantar a trava (para "cima" da arma)
+                Vector3 latch = p.coverRestPos + p.coverRestRot * p.coverLatch;
+                Vector3 test = p.coverHinge + Quaternion.AngleAxis(30f, axis) * (latch - p.coverHinge);
+                p.coverAxis = Vector3.Dot(test - latch, up) > 0f ? axis : -axis;
+            }
+            else p.cover = null;
             partsCache[model] = p;
             return p;
         }

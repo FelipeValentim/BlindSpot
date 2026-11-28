@@ -1,0 +1,229 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc8cccdaa6031e468d6ea454d4ca674, type: 3}
+  m_Name: TDWaves
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.TDWaveSet
+  waves:
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 14
+      interval: 1.1
+      delay: 0
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 24
+      interval: 0.75
+      delay: 0
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 18
+      interval: 0.7
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 8ae6affc0bd6b6d46848c804227909de, type: 2}
+      count: 10
+      interval: 0.8
+      delay: 8
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 20
+      interval: 0.6
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: ea66d14182bc8cf40958c2789cdb1bdd, type: 2}
+      count: 5
+      interval: 2.4
+      delay: 4
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 8ae6affc0bd6b6d46848c804227909de, type: 2}
+      count: 30
+      interval: 0.4
+      delay: 0
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 25
+      interval: 0.5
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 8
+      interval: 1
+      delay: 6
+      modifiers: 1
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3f7ddfc8abb7bbc4d91c1651d3e8ba8d, type: 2}
+      count: 8
+      interval: 1.6
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 8ae6affc0bd6b6d46848c804227909de, type: 2}
+      count: 16
+      interval: 0.5
+      delay: 3
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 0943ad9554e9aac4084eb34a7e6564ea, type: 2}
+      count: 6
+      interval: 2
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 22
+      interval: 0.5
+      delay: 2
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: ea66d14182bc8cf40958c2789cdb1bdd, type: 2}
+      count: 12
+      interval: 1.2
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 8ae6affc0bd6b6d46848c804227909de, type: 2}
+      count: 12
+      interval: 0.6
+      delay: 4
+      modifiers: 1
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 30
+      interval: 0.4
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 51d9744871e56124493be4de4bbc07bb, type: 2}
+      count: 1
+      interval: 1
+      delay: 10
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3f7ddfc8abb7bbc4d91c1651d3e8ba8d, type: 2}
+      count: 14
+      interval: 1
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 30
+      interval: 0.35
+      delay: 2
+      modifiers: 2
+  - groups:
+    - enemy: {fileID: 11400000, guid: 0943ad9554e9aac4084eb34a7e6564ea, type: 2}
+      count: 12
+      interval: 1.2
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: ea66d14182bc8cf40958c2789cdb1bdd, type: 2}
+      count: 10
+      interval: 1.2
+      delay: 6
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 8ae6affc0bd6b6d46848c804227909de, type: 2}
+      count: 40
+      interval: 0.25
+      delay: 0
+      modifiers: 1
+  - groups:
+    - enemy: {fileID: 11400000, guid: ea66d14182bc8cf40958c2789cdb1bdd, type: 2}
+      count: 16
+      interval: 0.9
+      delay: 0
+      modifiers: 4
+    - enemy: {fileID: 11400000, guid: 3f7ddfc8abb7bbc4d91c1651d3e8ba8d, type: 2}
+      count: 18
+      interval: 0.8
+      delay: 5
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 51d9744871e56124493be4de4bbc07bb, type: 2}
+      count: 2
+      interval: 9
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 0943ad9554e9aac4084eb34a7e6564ea, type: 2}
+      count: 10
+      interval: 1
+      delay: 4
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+      count: 40
+      interval: 0.25
+      delay: 0
+      modifiers: 3
+    - enemy: {fileID: 11400000, guid: 8ae6affc0bd6b6d46848c804227909de, type: 2}
+      count: 40
+      interval: 0.25
+      delay: 6
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: ea66d14182bc8cf40958c2789cdb1bdd, type: 2}
+      count: 24
+      interval: 0.7
+      delay: 0
+      modifiers: 4
+    - enemy: {fileID: 11400000, guid: 0943ad9554e9aac4084eb34a7e6564ea, type: 2}
+      count: 18
+      interval: 0.9
+      delay: 4
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 3f7ddfc8abb7bbc4d91c1651d3e8ba8d, type: 2}
+      count: 28
+      interval: 0.6
+      delay: 0
+      modifiers: 2
+    - enemy: {fileID: 11400000, guid: 51d9744871e56124493be4de4bbc07bb, type: 2}
+      count: 2
+      interval: 8
+      delay: 6
+      modifiers: 0
+  - groups:
+    - enemy: {fileID: 11400000, guid: 51d9744871e56124493be4de4bbc07bb, type: 2}
+      count: 3
+      interval: 6
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 8ae6affc0bd6b6d46848c804227909de, type: 2}
+      count: 50
+      interval: 0.2
+      delay: 4
+      modifiers: 1
+    - enemy: {fileID: 11400000, guid: 0943ad9554e9aac4084eb34a7e6564ea, type: 2}
+      count: 10
+      interval: 1
+      delay: 10
+      modifiers: 4
+  - groups:
+    - enemy: {fileID: 11400000, guid: cab4d3aeed1dac84bbeea87340bd2fd1, type: 2}
+      count: 1
+      interval: 1
+      delay: 8
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 51d9744871e56124493be4de4bbc07bb, type: 2}
+      count: 2
+      interval: 10
+      delay: 0
+      modifiers: 0
+    - enemy: {fileID: 11400000, guid: 0943ad9554e9aac4084eb34a7e6564ea, type: 2}
+      count: 20
+      interval: 0.7
+      delay: 4
+      modifiers: 4
+  startMoney: 750
+  startLives: 100
+  waveBonusBase: 140
+  waveBonusPerWave: 30

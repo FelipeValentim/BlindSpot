@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f039045b9876b5b488d752578b368ba4, type: 3}
+  m_Name: TDEnemy_Brutamontes
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.TDEnemyData
+  displayName: Brutamontes
+  prefab: {fileID: 2101776365752095637, guid: dd049e462d43696419b839247a22b161, type: 3}
+  health: 180
+  speed: 2.2
+  animationReference: 1.6
+  scale: 1
+  reward: 9
+  livesCost: 2
+  armored: 0
+  boss: 0
+  child: {fileID: 11400000, guid: 3bfe6db72f405884298664d537c53951, type: 2}
+  childCount: 2

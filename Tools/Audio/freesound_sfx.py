@@ -28,6 +28,7 @@ PICK = {
     "ShootSMG":       [258198, 258257, 579531, 855654],
     "ShootShotgun":   [473846, 405504, 408099, 564480],
     "ShootRifle":     [427596, 855842, 855843, 432366],
+    "ShootLMG":       [212601, 212607, 122103, 865994],   # metralhadora "Martelo": estampido mais grave e encorpado
     "MagOut":         [104407, 323369],
     "MagIn":          [379977, 171209],
     "BoltRack":       [107793, 204204, 442560],
@@ -50,7 +51,7 @@ PICK = {
 }
 # gap = silencio maximo dentro de um mesmo evento (s); maxlen = corte duro (s)
 RULES = {
-    "ShootPistol": (0.25, 1.2), "ShootSMG": (0.12, 0.6), "ShootShotgun": (0.3, 1.6), "ShootRifle": (0.25, 1.4),
+    "ShootPistol": (0.25, 1.2), "ShootSMG": (0.12, 0.6), "ShootShotgun": (0.3, 1.6), "ShootRifle": (0.25, 1.4), "ShootLMG": (0.22, 1.3),
     "MagOut": (0.12, 0.9), "MagIn": (0.12, 0.8), "BoltRack": (0.3, 0.9), "ShellInsert": (0.1, 0.6), "PumpAction": (0.3, 0.8),
     "EmptyClick": (0.1, 0.4), "Footstep": (0.08, 0.5), "FootstepSnow": (0.08, 0.6),
     "ZombieGrowl": (0.3, 3.5), "ZombieDeath": (0.3, 2.5), "ZombieHit": (0.1, 0.7), "PlayerHurt": (0.15, 0.7),
@@ -112,7 +113,7 @@ def _events(x, gap, maxlen):
         clips.append(c / (np.abs(c).max() + 1e-9) * 0.9)
     return clips
 
-SHOT_MIN = {"ShootPistol": 0.16, "ShootSMG": 0.12, "ShootShotgun": 0.4, "ShootRifle": 0.16}
+SHOT_MIN = {"ShootPistol": 0.16, "ShootSMG": 0.12, "ShootShotgun": 0.4, "ShootRifle": 0.16, "ShootLMG": 0.3}   # Martelo: guarda a cauda grave (0,16 s soava seco)
 
 def _single_shot(c, slot):
     """Tiros: gravacoes as vezes trazem rajada (3+ disparos ~65 ms). So nesse caso corta antes do 2o disparo

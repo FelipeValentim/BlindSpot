@@ -1,0 +1,299 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b5fd9af465b1934cb857e28796eda31, type: 3}
+  m_Name: Tower_Flamethrower
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.TowerData
+  displayName: "Lan\xE7a-chamas"
+  description: "Cone de fogo de curto alcance em v\xE1rios alvos + queimadura. Fogo
+    fere blindados."
+  kind: 3
+  cost: 450
+  prefab: {fileID: 4058759152996385504, guid: 9189646abdca9934bb0b763ebd68f31f, type: 3}
+  icon: {fileID: 21300000, guid: 7d1bc1046ac65c1499b8f5befd2bbdd9, type: 3}
+  baseStats:
+    damage: 5
+    fireRate: 8
+    range: 7
+    targets: 8
+    splash: 0
+    damageType: 2
+    camoDetection: 0
+    armorPiercing: 0
+    burnDps: 6
+    burnTime: 2
+    slow: 1
+    slowTime: 0
+    stunChance: 0
+    stunTime: 0
+    bossMultiplier: 1
+    projectileSpeed: 0
+  paths:
+  - name: "Combust\xEDvel"
+    tiers:
+    - name: Napalm
+      description: Queimadura +6/s e +1 s.
+      cost: 350
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 6
+        burnTimeAdd: 1
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Gel inflam\xE1vel"
+      description: Queimadura +10/s.
+      cost: 750
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 10
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "F\xF3sforo branco"
+      description: "Dano \xD72 e queimadura +25/s."
+      cost: 3000
+      mod:
+        damageMul: 2
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 25
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Inferno
+      description: "Dano \xD72,5, queimadura +60/s, \xD71,5 contra chefes."
+      cost: 11000
+      mod:
+        damageMul: 2.5
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 60
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1.5
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  - name: Bocal
+    tiers:
+    - name: Bocal longo
+      description: +2 m de alcance.
+      cost: 300
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 2
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Jato largo
+      description: +6 alvos.
+      cost: 600
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 6
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Alta press\xE3o"
+      description: "+3 m e cad\xEAncia \xD71,5."
+      cost: 2200
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1.5
+        rangeAdd: 3
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Drag\xE3o"
+      description: "+4 m, +10 alvos, dano \xD71,5."
+      cost: 8000
+      mod:
+        damageMul: 1.5
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 4
+        targetsAdd: 10
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  - name: Criogenia
+    tiers:
+    - name: "Fuma\xE7a densa"
+      description: Deixa 25% mais lento por 1 s.
+      cost: 250
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0.75
+        slowTimeAdd: 1
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Vis\xE3o t\xE9rmica"
+      description: Enxerga camuflados.
+      cost: 500
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 1
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Crio-lan\xE7a"
+      description: "Lentid\xE3o de 55% por 1,5 s."
+      cost: 2500
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0.45
+        slowTimeAdd: 0.5
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Zero absoluto
+      description: "Lentid\xE3o de 65% e 8% de congelar (1,5 s)."
+      cost: 9000
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0.35
+        slowTimeAdd: 0
+        stunChanceAdd: 0.08
+        stunTimeAdd: 1.5
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  inaccuracy: 0
+  fireSound: 28

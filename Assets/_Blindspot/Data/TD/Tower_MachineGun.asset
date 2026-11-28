@@ -1,0 +1,299 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b5fd9af465b1934cb857e28796eda31, type: 3}
+  m_Name: Tower_MachineGun
+  m_EditorClassIdentifier: Assembly-CSharp::Blindspot.TowerData
+  displayName: Metralhadora
+  description: "Rajadas r\xE1pidas num alvo. Barata e vers\xE1til; n\xE3o fura blindagem
+    nem v\xEA camuflados sem upgrade."
+  kind: 0
+  cost: 250
+  prefab: {fileID: 2530454800939515283, guid: 876c9927c9ab05c4b9f659c13d2fd817, type: 3}
+  icon: {fileID: 21300000, guid: 2983ca07867ecd64b86e9ea45c8a8939, type: 3}
+  baseStats:
+    damage: 4
+    fireRate: 6
+    range: 12
+    targets: 1
+    splash: 0
+    damageType: 0
+    camoDetection: 0
+    armorPiercing: 0
+    burnDps: 0
+    burnTime: 0
+    slow: 1
+    slowTime: 0
+    stunChance: 0
+    stunTime: 0
+    bossMultiplier: 1
+    projectileSpeed: 0
+  paths:
+  - name: Calibre
+    tiers:
+    - name: "Muni\xE7\xE3o .50"
+      description: "Dano \xD71,6."
+      cost: 220
+      mod:
+        damageMul: 1.6
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Ponta perfurante
+      description: Fura blindagem.
+      cost: 450
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 1
+        changeType: 0
+        damageType: 0
+    - name: "Proj\xE9teis explosivos"
+      description: "Dano \xD71,8 e explode em \xE1rea pequena."
+      cost: 1900
+      mod:
+        damageMul: 1.8
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 1
+        damageType: 1
+    - name: Rompe-Colosso
+      description: "Dano \xD72,5 e \xD72 contra chefes."
+      cost: 7500
+      mod:
+        damageMul: 2.5
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 2
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  - name: "Cad\xEAncia"
+    tiers:
+    - name: Ferrolho leve
+      description: "Atira 35% mais r\xE1pido."
+      cost: 180
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1.35
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Cano refrigerado
+      description: "Atira 40% mais r\xE1pido."
+      cost: 400
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1.4
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Minigun
+      description: "Cad\xEAncia \xD72,2."
+      cost: 2300
+      mod:
+        damageMul: 1.1
+        damageAdd: 0
+        fireRateMul: 2.2
+        rangeAdd: 0
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Tempestade de a\xE7o"
+      description: "Cad\xEAncia \xD72 e acerta 3 alvos por rajada."
+      cost: 9000
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 2
+        rangeAdd: 0
+        targetsAdd: 2
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  - name: Sensores
+    tiers:
+    - name: "Mira \xF3tica"
+      description: +3 m de alcance.
+      cost: 150
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 3
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: "Radar t\xE9rmico"
+      description: Enxerga camuflados.
+      cost: 400
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 1
+        targetsAdd: 0
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 1
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Torre dupla
+      description: "Acerta 2 alvos; dano \xD71,2."
+      cost: 1300
+      mod:
+        damageMul: 1.2
+        damageAdd: 0
+        fireRateMul: 1
+        rangeAdd: 0
+        targetsAdd: 1
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+    - name: Central de fogo
+      description: "+2 alvos, +4 m e cad\xEAncia \xD71,3."
+      cost: 5200
+      mod:
+        damageMul: 1
+        damageAdd: 0
+        fireRateMul: 1.3
+        rangeAdd: 4
+        targetsAdd: 2
+        splashAdd: 0
+        burnDpsAdd: 0
+        burnTimeAdd: 0
+        slow: 0
+        slowTimeAdd: 0
+        stunChanceAdd: 0
+        stunTimeAdd: 0
+        bossMul: 1
+        camo: 0
+        armorPiercing: 0
+        changeType: 0
+        damageType: 0
+  inaccuracy: 0
+  fireSound: 1

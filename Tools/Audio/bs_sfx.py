@@ -324,6 +324,69 @@ def headshot():
     ting = modes(t, [rng.uniform(3500, 3800), 5300], [16, 22], [0.22, 0.1])
     return finish(sat(crack + bone + thump, 1.8) + ting, peak=0.9)
 
+# ===================================================================================== torres do modo Defesa
+def tesla_zap():
+    """Estalo eletrico: rajadas de ruido agudo picotado + zumbido de 120 Hz que cai."""
+    t = T(0.35)
+    gate = (np.sin(2*np.pi*rng.uniform(55, 75)*t) > 0.1).astype(float)
+    crackle = hp(noise(len(t)), 2500) * gate * np.exp(-t * 9) * 1.2
+    buzz = lp(osc(sweep(t, 240, 110, 8), "saw"), 1800) * np.exp(-t * 7) * 0.35
+    zap = bp(noise(len(t)), sweep(t, 5200, 1200, 14), 4.0) * np.exp(-t * 12) * 1.4
+    return finish(sat(crackle + zap + buzz, 2.5), peak=0.85)
+
+def flame_burst():
+    """Sopro de fogo: ruido grave filtrado com ataque suave + crepitar."""
+    t = T(0.55)
+    roar = lp(noise(len(t)), 900) * ramp(t, 0.06) * np.exp(-t * 3.2) * 1.4
+    hiss = bp(noise(len(t)), 2400, 1.2) * ramp(t, 0.03) * np.exp(-t * 5) * 0.4
+    crack = np.zeros(len(t))
+    for _ in range(18):
+        st = rng.uniform(0.02, 0.45); n = int(rng.uniform(0.002, 0.006) * SR)
+        place(crack, noise(n) * np.hanning(n) * rng.uniform(0.2, 0.6), st)
+    return finish(sat(roar + hiss + hp(crack, 2000), 1.6), peak=0.8, fade=0.08)
+
+def mortar_launch():
+    """Morteiro: 'tump' oco do tubo + sopro curto."""
+    t = T(0.6)
+    thump = osc(sweep(t, 160, 55, 30)) * np.exp(-t * 14) * 1.2
+    tube = modes(t, [210, 420, 640], [18, 24, 30], [0.5, 0.25, 0.12])
+    puff = lp(noise(len(t)), 1500) * np.exp(-t * 22) * 0.8
+    return finish(reverb(sat(thump + tube + puff, 2.0), 0.25, length=0.9, decay=5.0, echoes=((0.2, 0.2),)), peak=0.9)
+
+# ===================================================================================== veiculos (loops, tocados pelo VehicleController)
+VEH_OUT = os.path.join(os.path.dirname(OUT), "Vehicles")
+
+def engine_loop():
+    """Ronco de V8 em marcha lenta, 1 s exato: so frequencias inteiras -> o loop emenda sem clique.
+    A altura muda no jogo pelo pitch do AudioSource (rpm)."""
+    t = T(1.0); y = np.zeros(len(t))
+    for k in range(1, 28):                                   # harmonicos de 44 Hz com queda e fase fixa
+        y += np.sin(2 * np.pi * 44 * k * t + rng.uniform(0, 6.28)) / (k ** 0.9)
+    burble = 0.55 + 0.45 * np.sin(2 * np.pi * 22 * t) * np.sin(2 * np.pi * 11 * t + 1.3)   # pulsos irregulares do V8
+    y *= burble
+    y = lp(y, 1400) + 0.15 * hp(noise(len(t)), 3000) * (0.5 + 0.5 * np.sin(2 * np.pi * 44 * t))
+    y = sat(y * 1.4, 2.2)
+    return y / (np.max(np.abs(y)) + 1e-9) * 0.85                # sem fade: e loop
+
+def tire_skid():
+    """Chiado de pneu em loop (1 s, emenda por crossfade)."""
+    n = int(1.2 * SR); t = np.arange(n) / SR
+    squeal = np.sin(2 * np.pi * (880 + 25 * np.sin(2 * np.pi * 6 * t)) * t) * 0.35
+    hiss = bp(noise(n), 1500, 1.5) * 0.9
+    y = sat(squeal + hiss, 1.6)
+    L, F = SR, int(0.2 * SR)
+    out = y[:L].copy(); f = np.linspace(0, 1, F)
+    out[:F] = y[:F] * f + y[L:L + F] * (1 - f)
+    return out / (np.max(np.abs(out)) + 1e-9) * 0.8
+
+def generate_vehicle_sfx():
+    os.makedirs(VEH_OUT, exist_ok=True)
+    for name, fn in (("EngineLoop", engine_loop), ("TireSkid", tire_skid)):
+        x = fn(); pcm = (np.clip(x, -1, 1) * 32767).astype("<i2")
+        with wave.open(os.path.join(VEH_OUT, name + ".wav"), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+        print("ok", name)
+
 # ===================================================================================== main
 def generate(only=None):
     jobs = []
@@ -347,6 +410,9 @@ def generate(only=None):
     jobs += [(f"BarricadePlace_{i}", barricade) for i in range(2)]
     jobs += [(f"HitMarker_{i}", hit_marker) for i in range(3)]
     jobs += [(f"Headshot_{i}", headshot) for i in range(3)]
+    jobs += [(f"TeslaZap_{i}", tesla_zap) for i in range(3)]
+    jobs += [(f"FlameBurst_{i}", flame_burst) for i in range(3)]
+    jobs += [(f"MortarLaunch_{i}", mortar_launch) for i in range(3)]
     # Slots gravados (Freesound CC0, Tools/Audio/freesound_sfx.py) nao sao sobrescritos — so com SYNTH_ALL=True para comparar.
     jobs = [(n, f) for n, f in jobs if SYNTH_ALL or n.rsplit("_", 1)[0] not in RECORDED]
     if only: jobs = [(n, f) for n, f in jobs if n.rsplit("_", 1)[0] in only]   # ex.: generate(only=("HitMarker",))
