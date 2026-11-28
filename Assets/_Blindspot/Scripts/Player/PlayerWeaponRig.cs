@@ -39,6 +39,9 @@ namespace Blindspot
         [SerializeField] Vector3 reloadEuler = new Vector3(-24f, -30f, 42f);
         [SerializeField] Vector3 shellReloadEuler = new Vector3(-12f, -22f, 64f);
         [SerializeField] Vector3 reloadOffset = new Vector3(0.05f, 0.03f, -0.07f);
+        [Tooltip("Recarga de fita (metralhadora): a tampa fica em cima da culatra; com a pose do pente ela subia até a cabeça e a mão esquerda passava por trás. Aqui a arma desce à altura do peito, cano quase nivelado, tampa virada para a mão de apoio.")]
+        [SerializeField] Vector3 beltReloadEuler = new Vector3(6f, -14f, 14f);
+        [SerializeField] Vector3 beltReloadOffset = new Vector3(-0.03f, -0.17f, 0.05f);
 
         [Header("Corrida / pulo")]
         [Tooltip("Correndo sem mirar: arma atravessada no peito (port arms).")]
@@ -235,6 +238,7 @@ namespace Blindspot
 
             // ---------- 2) Pivô da arma ----------
             bool shells = data != null && data.reloadStyle == ReloadStyle.Shells;
+            bool beltPose = data != null && data.reloadStyle == ReloadStyle.Belt;
             float reloadS = Mathf.SmoothStep(0f, 1f, reloadBlend);
             Quaternion aimRot = Quaternion.LookRotation(aimDir, Vector3.up);
             float runS = Mathf.SmoothStep(0f, 1f, runBlend);
@@ -248,7 +252,7 @@ namespace Blindspot
             Quaternion lowered = Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(sprintLowerEuler), sprintBlend)
                                * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(runCarryEuler), runS * (1f - sprintBlend))
                                * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(readyLowerEuler), Mathf.SmoothStep(0f, 1f, readyBlend) * (1f - runS))
-                               * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(shells ? shellReloadEuler : reloadEuler), reloadS)
+                               * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(shells ? shellReloadEuler : beltPose ? beltReloadEuler : reloadEuler), reloadS)
                                * Quaternion.Euler(-airLiftDegrees * airBlend - air.x * 1.5f, 0f, bobRoll);
             Quaternion recoilRot = Quaternion.Euler(-kickPitch.x, kickYaw.x, 0f);
             Quaternion target = aimRot * lowered * recoilRot;
@@ -257,7 +261,7 @@ namespace Blindspot
 
             Vector3 hold = data != null ? data.holdOffset : new Vector3(0.12f, -0.12f, 0.35f);
             hold += sprintOffset * sprintBlend + aimRaise * aimS + readyOffset * Mathf.SmoothStep(0f, 1f, readyBlend) * (1f - runS)
-                  + runCarryOffset * runS * (1f - sprintBlend) + reloadOffset * reloadS + bob + new Vector3(0f, air.x * 0.012f + 0.03f * airBlend, 0f);
+                  + runCarryOffset * runS * (1f - sprintBlend) + (beltPose ? beltReloadOffset : reloadOffset) * reloadS + bob + new Vector3(0f, air.x * 0.012f + 0.03f * airBlend, 0f);
             // FP: arma visível embaixo à direita; mirando, centraliza e sobe até o olho (mira alinhada)
             hold += firstPersonOffset * fpBlend * (1f - aimS);
             hold.x = Mathf.Lerp(hold.x, 0f, fpBlend * aimS * 0.92f);
@@ -377,8 +381,11 @@ namespace Blindspot
 
         /// <summary>
         /// Recarga da metralhadora de fita (ReloadStyle.Belt). Linha do tempo (p = progresso 0..1):
-        /// 0-0,1 mão na trava e abre a tampa · 0,1-0,16 vai à caixa · 0,16-0,32 puxa a caixa (cai em 0,32) ·
-        /// 0,32-0,5 busca outra na cintura · 0,5-0,7 encaixa · 0,7-0,8 fecha a tampa · 0,8-0,92 arma o ferrolho · volta à telha.
+        /// 0-0,07 mão na trava, dá o tranco na tampa (até ~20°) e solta: ela termina de abrir sozinha ·
+        /// 0,1-0,16 vai à caixa · 0,16-0,32 puxa a caixa (cai em 0,32) · 0,32-0,5 busca outra na cintura · 0,5-0,69 encaixa ·
+        /// 0,69-0,79 empurra a tampa pelo MEIO até fechar · 0,8-0,9 arma o ferrolho · volta à telha.
+        /// A mão nunca acompanha a trava até a abertura total: com a arma inclinada na recarga isso levava o braço
+        /// para cima/atrás da cabeça.
         /// </summary>
         Vector3 BeltChoreo(float p, Parts parts, Vector3 pouch, Vector3 U, Vector3 F)
         {
@@ -386,23 +393,31 @@ namespace Blindspot
             Transform par = parts.mag.parent;
             Vector3 magHome = par.TransformPoint(parts.magRestPos + parts.magRestRot * parts.magCenter);
             Vector3 down = -U;
-            float open = Seg(p, 0.03f, 0.11f) * (1f - Seg(p, 0.72f, 0.79f));
+            const float Flick = 0.3f;                                            // fração aberta pela mão (~20° de 65°)
+            float open;
+            if (p < 0.07f) open = Flick * Seg(p, 0.03f, 0.07f);                  // mão levanta a trava
+            else if (p < 0.72f) open = Flick + (1f - Flick) * Seg(p, 0.07f, 0.12f);   // solta: a tampa sobe sozinha
+            else open = 1f - Seg(p, 0.72f, 0.79f);                               // mão empurra a tampa para baixo
+            SetCover(parts, Flick);
+            Vector3 released = parts.cover.TransformPoint(parts.coverLatch);   // onde a mão soltou a trava (não sobe com a tampa)
             SetCover(parts, open);
             Vector3 latch = parts.cover.TransformPoint(parts.coverLatch);       // segue a tampa enquanto ela gira
+            Vector3 hingeW = parts.cover.parent.TransformPoint(parts.coverHinge);
+            Vector3 push = Vector3.Lerp(hingeW, latch, 0.5f);                    // meio da tampa: sobe metade do que a trava sobe
             Vector3 hand;
             Vector3? magAt = null;
             bool magVisible = true;
 
-            if (p < 0.04f) hand = Vector3.Lerp(grip, latch, Seg(p, 0f, 0.04f));
-            else if (p < 0.11f) hand = latch;                                                     // levanta a tampa
-            else if (p < 0.16f) hand = Vector3.Lerp(latch, magHome, Seg(p, 0.11f, 0.16f));
+            if (p < 0.03f) hand = Vector3.Lerp(grip, latch, Seg(p, 0f, 0.03f));
+            else if (p < 0.07f) hand = latch;                                                     // tranco na tampa
+            else if (p < 0.16f) hand = Vector3.Lerp(released, magHome, Seg(p, 0.07f, 0.16f));         // solta e desce à caixa
             else if (p < 0.32f) { hand = magHome + down * 0.15f * Seg(p, 0.16f, 0.32f); magAt = hand; }
             else if (p < 0.5f) { hand = Vector3.Lerp(magHome + down * 0.15f, pouch, Seg(p, 0.32f, 0.5f)); magVisible = false; }
             else if (p < 0.63f) { hand = Vector3.Lerp(pouch, magHome + down * 0.11f, Seg(p, 0.5f, 0.63f)); magAt = hand; }
             else if (p < 0.69f) { hand = magHome + down * 0.11f * (1f - Seg(p, 0.63f, 0.69f)); magAt = hand; }
-            else if (p < 0.72f) hand = Vector3.Lerp(magHome, latch, Seg(p, 0.69f, 0.72f));
-            else if (p < 0.8f) hand = latch;                                                      // baixa e bate a tampa
-            else if (p < 0.84f) hand = Vector3.Lerp(latch, parts.bolt != null ? parts.bolt.position : grip, Seg(p, 0.8f, 0.84f));
+            else if (p < 0.72f) hand = Vector3.Lerp(magHome, push, Seg(p, 0.69f, 0.72f));
+            else if (p < 0.8f) hand = push;                                                       // empurra e bate a tampa
+            else if (p < 0.84f) hand = Vector3.Lerp(push, parts.bolt != null ? parts.bolt.position : grip, Seg(p, 0.8f, 0.84f));
             else if (p < 0.9f && parts.bolt != null) hand = parts.bolt.position - F * 0.08f * Seg(p, 0.84f, 0.9f);
             else hand = Vector3.Lerp(parts.bolt != null ? parts.bolt.position : grip, grip, Seg(p, 0.9f, 1f));
 

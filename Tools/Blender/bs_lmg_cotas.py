@@ -72,7 +72,7 @@ DETAIL = {
 EMPTIES = {
     "Muzzle": (0.0, -0.71, BORE_Z),
     "Grip_R": (0.0, 0.085, -0.04),
-    "Grip_L": (0.0, -0.25, -0.005),
+    "Grip_L": (-0.005, -0.25, -0.027),     # palma 1,5 cm ABAIXO do guarda-mao (fundo z -0,012): com -0,005 a mao entrava 2,4 cm (HandPenetration)
     "Bolt":   (0.05, 0.03, 0.07),
     "Port":   (-0.036, -0.04, 0.072),      # janela de ejecao na DIREITA (E3)
     "Cover_Hinge": (0.0, -0.125, 0.115),   # E5: na QUINA de baixo da frente da tampa (acima dela a tampa entrava na caixa)

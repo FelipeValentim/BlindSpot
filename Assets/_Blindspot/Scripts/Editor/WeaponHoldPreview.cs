@@ -23,6 +23,10 @@ namespace Blindspot.EditorTools
         public static void RunMenu() => Debug.Log("[Blindspot] Weapon Hold: " + Run(false));
 
         /// <param name="aiming">Mede com o player mirando (botão direito) em vez de low ready.</param>
+        /// <summary>Teste de encaixe: desloca o Grip_L da arma (x = direita, y = cima, z = frente da arma, em metros) antes de medir.
+        /// Achou o valor que zera a mão "dentro da arma"? Leve-o para o empty no Blender (cotas) e volte a zero.</summary>
+        public static Vector3 GripLNudge = Vector3.zero;
+
         public static string Run(bool aiming)
         {
             var source = Object.FindAnyObjectByType<PlayerController>();
@@ -70,6 +74,13 @@ namespace Blindspot.EditorTools
                 for (int i = 0; i < weapons.SlotCount; i++)
                 {
                     Call(weapons, "Equip", i);
+                    Transform gLn = FindDeep(weapons.CurrentModel, "Grip_L");
+                    Vector3 gLRest = gLn != null ? gLn.localPosition : Vector3.zero;
+                    if (gLn != null && GripLNudge != Vector3.zero)
+                    {
+                        Transform wm = weapons.CurrentModel;
+                        gLn.position += wm.right * GripLNudge.x + wm.up * GripLNudge.y + wm.forward * GripLNudge.z;
+                    }
                     AnimationMode.BeginSampling();
                     AnimationMode.SamplePlayableGraph(graph, 0, idle.length * 0.3f);
                     AnimationMode.EndSampling();
@@ -80,7 +91,12 @@ namespace Blindspot.EditorTools
                     float dL = gL != null ? Vector3.Distance(B("Hand_L").position, gL.position) : -1f;
                     float reachL = Vector3.Distance(B("UpperArm_L").position, gL != null ? gL.position : Vector3.zero);
                     float armL = Vector3.Distance(B("UpperArm_L").position, B("LowerArm_L").position) + Vector3.Distance(B("LowerArm_L").position, B("Hand_L").position);
-                    log.Add($"{weapons.Current.displayName}: mãoD={dR * 100f:0}cm mãoE={dL * 100f:0}cm (ombroE→grip {reachL:0.00} m / braço {armL:0.00} m)");
+                    var inR = HandPenetration.Measure(B("Hand_R"), model);
+                    var inL = HandPenetration.Measure(B("Hand_L"), model);
+                    log.Add($"{weapons.Current.displayName}: mãoD={dR * 100f:0}cm mãoE={dL * 100f:0}cm (ombroE→grip {reachL:0.00} m / braço {armL:0.00} m)"
+                        + $" · dentro da arma: D {inR} · E {inL}");
+
+                    if (gLn != null) gLn.localPosition = gLRest;              // o modelo é compartilhado entre os slots: desfaz o teste
 
                     foreach (var (name, pos, rot) in new[] {
                         ("back", new Vector3(1.1f, 1.75f, -1.6f), Quaternion.Euler(14f, -32f, 0f)),

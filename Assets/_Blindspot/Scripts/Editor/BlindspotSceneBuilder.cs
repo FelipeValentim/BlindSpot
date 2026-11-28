@@ -486,7 +486,7 @@ namespace Blindspot.EditorTools
                 w.projectileLifetime = 1.5f; w.knockback = 2.2f; w.infiniteAmmo = false; w.magazineSize = 100; w.reloadTime = 3.6f; w.reloadStyle = ReloadStyle.Belt;
                 w.unlockAtStreak = 50; w.shootSound = SoundId.ShootLMG;
                 w.recoil = 1.1f; w.screenShake = 0f; w.kickBack = 0.06f; w.kickAngle = 7f; w.muzzleFlashScale = 1.4f;
-                w.recoilYaw = 2.8f; w.holdOffset = new Vector3(0.07f, -0.12f, 0.19f); w.stanceYaw = 52f;   // postura de lado como o fuzil (medir no Weapon Hold Preview)
+                w.recoilYaw = 2.8f; w.holdOffset = new Vector3(0.14f, -0.12f, 0.13f); w.stanceYaw = 32f;   // tronco menos girado e arma mais à direita: com 52° o braço direito atravessava o peito (Lobo); alcance da mão de apoio 0,52/0,50 m (Weapon Hold Preview)
                 w.twoHanded = true; w.supportUnderBarrel = true; w.shellKind = ShellKind.Rifle;
             });
         }

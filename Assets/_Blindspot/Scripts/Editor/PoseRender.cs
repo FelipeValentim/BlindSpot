@@ -21,6 +21,9 @@ namespace Blindspot.EditorTools
         /// <summary>Personagem usado pelas prévias (PoseRender e Weapon Hold Preview): -1 = o da cena; 0 = padrão; 1 = Sargento Lobo...</summary>
         public static int Skin = -1;
 
+        /// <summary>true = as 3 vistas fecham na mão de apoio (de baixo, esquerda e frente), para conferir se ela atravessa a arma.</summary>
+        public static bool CloseUpSupportHand = false;
+
         /// <summary>Aplica <see cref="Skin"/> na cópia do player (PlayerSkin funciona fora do Play).</summary>
         public static void ApplySkin(GameObject player)
         {
@@ -101,7 +104,9 @@ namespace Blindspot.EditorTools
                 Vector3 hfFlat = player.transform.InverseTransformDirection(hf); hfFlat.y = 0f;
                 float headYaw = Mathf.Atan2(hfFlat.x, hfFlat.z) * Mathf.Rad2Deg;
                 log = $"{clipName} {weapons.Current.displayName}{(crouching ? " agachado" : "")}{(aiming ? " mirando" : "")}: tronco p/ frente {lean:0}° · tombo lateral {roll:0}° · ombros inclinados {shoulderTilt:0}° · quadril {hipsH:0.00} m · cabeça {headH:0.00} m"
-                    + $" | CABEÇA olha {headPitch:0}° (mira {aimPitch:0}°) · tombada {headRoll:0}° · yaw {headYaw:0}°";
+                    + $" | CABEÇA olha {headPitch:0}° (mira {aimPitch:0}°) · tombada {headRoll:0}° · yaw {headYaw:0}°"
+                    + $" | dentro da arma: mãoD {HandPenetration.Measure(B(HumanBodyBones.RightHand), weapons.CurrentModel)}"
+                    + $" · mãoE {HandPenetration.Measure(B(HumanBodyBones.LeftHand), weapons.CurrentModel)}";
 
                 // 3 vistas lado a lado
                 const int W = 1500, H = 600;
@@ -118,10 +123,20 @@ namespace Blindspot.EditorTools
                     (c + new Vector3(-3.2f, 0.1f, 0f), 1),                     // lado
                     (c + new Vector3(0.3f, 0.2f, 3.2f), 2),                    // frente
                 };
+                if (CloseUpSupportHand)
+                {
+                    c = B(HumanBodyBones.LeftHand).position;
+                    views = new[]
+                    {
+                        (c + new Vector3(-0.25f, -0.45f, 0.2f), 0),            // de baixo/esquerda
+                        (c + new Vector3(-0.55f, 0.05f, 0f), 1),               // lado esquerdo
+                        (c + new Vector3(0.1f, 0.15f, 0.55f), 2),              // frente
+                    };
+                }
                 foreach (var (pos, i) in views)
                 {
                     cam.rect = new Rect(i / 3f, 0f, 1f / 3f, 1f);
-                    cam.fieldOfView = 40f;
+                    cam.fieldOfView = CloseUpSupportHand ? 45f : 40f;
                     cam.transform.position = pos;
                     cam.transform.LookAt(c);
                     cam.Render();

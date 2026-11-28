@@ -35,8 +35,8 @@ MonoBehaviour:
   recoilYaw: 2.8
   muzzleFlashScale: 1.4
   shellKind: 2
-  holdOffset: {x: 0.07, y: -0.12, z: 0.19}
-  stanceYaw: 52
+  holdOffset: {x: 0.14, y: -0.12, z: 0.13}
+  stanceYaw: 32
   twoHanded: 1
   supportUnderBarrel: 1
   shootSound: 30

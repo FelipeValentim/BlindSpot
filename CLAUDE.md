@@ -65,7 +65,12 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
   Pulo/aterrissagem usam os clipes próprios `JumpAir`/`Land` (os da UAL abrem os joelhos ~0,6 m).
 - **Empunhadura**: `Blindspot > Debug > Weapon Hold Preview` (com a cena aberta) roda o `PlayerWeaponRig` real em cada arma
   e mede a distância mão→grip (ideal ~5 cm = palmOffset; >8 cm = braço não alcança). Armas longas usam postura de lado
-  (`stanceYaw` 52°) e `Grip_L` perto da caixa da culatra; ao mexer em `holdOffset`/`Grip_L`, rode a ferramenta.
+  (`stanceYaw` 52° no fuzil/shotgun) e `Grip_L` perto da caixa da culatra; ao mexer em `holdOffset`/`Grip_L`, rode a ferramenta.
+  Ela (e o `PoseRender`) também mede **mão dentro da arma** (`Editor/HandPenetration.cs`: vértices da mão já deformados
+  vs. peças da arma, profundidade máx. e onde fica). Até ~1,4 cm são dedos encostando; acima disso a mão aparece
+  atravessando: mova o empty `Grip_R/L` no Blender para a SUPERFÍCIE da peça (o centro da mão fica no empty).
+  `WeaponHoldPreview.GripLNudge` testa um deslocamento do `Grip_L` sem reexportar; `PoseRender.CloseUpSupportHand`
+  fecha as 3 vistas na mão de apoio. Toda arma nova: rode a prévia nos dois personagens antes de aprovar.
 - **Modo construção (tecla B)** — `Player/PlacementSystem` + `Combat/PlaceableData` (Data/Placeable_*.asset, ordem =
   slots 1..0). 10 itens liberados por onda: Barricada, Barril, Arame farpado, Sacos de areia, Mina, Torreta, Espinhos,
   Estação médica, Isca sonora, Torreta pesada. Modelos em `Tools/Blender/bs_props.py` → `Models/Props` (peças móveis:
@@ -135,8 +140,12 @@ Idioma do projeto e das conversas: **português (BR)**. Comentários de código 
   com cotas em `bs_lmg_cotas.py` e verificação em `bs_lmg_checks.py` (`render_stage`, `render_close`, `audit` com linha de
   base em `Captures/LMG/E5_intersecoes_base.json`, `render_moving`) → `Models/BS_LMG.fbx` (`export_lmg()`; 2.888 triângulos,
   6 materiais, peças `Cover`/`Mag` + empties `Cover_Hinge`, `Muzzle`, `Grip_R/L`, `Bolt`, `Port`). `ReloadStyle.Belt`:
-  `PlayerWeaponRig.BeltChoreo` abre a tampa (65°, eixo calculado pela dobradiça e pelo `Muzzle`), puxa a caixa, busca outra
-  na CINTURA esquerda (caixa não cabe no colete), encaixa, bate a tampa e arma o ferrolho. Som `SoundId.ShootLMG` (CC0).
+  `PlayerWeaponRig.BeltChoreo` dá um tranco na trava (a tampa vai até ~20° com a mão e sobe sozinha até 65°; eixo
+  calculado pela dobradiça e pelo `Muzzle`), puxa a caixa, busca outra na CINTURA esquerda (caixa não cabe no colete),
+  encaixa, empurra a tampa pelo MEIO até fechar e arma o ferrolho. Pose própria (`beltReloadEuler/Offset`): arma desce à
+  altura do peito — com a pose do pente a tampa subia até a cabeça e o braço passava por trás dela. Som `SoundId.ShootLMG` (CC0).
+  Postura: `stanceYaw` 32°, `holdOffset` (0,14; −0,12; 0,13) — com 52° o braço direito atravessava o peito (Lobo).
+  `Grip_L` 1,5 cm abaixo do guarda-mão (mão entrava 2,4 cm; agora 1,4).
   Alça de transporte deslocada 5 cm para a esquerda: no centro ela tapava a massa de mira na 1ª pessoa. Pega medida
   (Weapon Hold Preview) nos dois personagens: mãos a 5–6 cm; `PoseRender.Skin` escolhe o personagem das prévias.
 - Material novo no Blender ⇒ adicionar a cor no `Palette` do builder (senão o FBX importa material errado).
